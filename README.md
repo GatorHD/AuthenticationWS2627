@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.1.0, project skeleton. All four containers start; the login follows in the next iterations.
+> **Status:** v0.2.0, database schema and repository layer. The login follows in the next iterations.
 
 ## Architecture
 
@@ -34,14 +34,35 @@ docker compose up --build
 ```
 
 - Application: http://localhost:8080
-- API health check: http://localhost:8080/api/health
 - API documentation (OpenAPI): http://localhost:8080/api/docs
 - Mailpit: http://localhost:8025
+- Admin account (created on the first start): `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, default `admin@mfa.local` / `admin`
 
 If another project already uses port 8080 or 8025, set `FRONTEND_PORT` and `MAILPIT_PORT` in `.env`.
 
-## Tests
+## Health and startup
+
+| Endpoint | Meaning |
+|---|---|
+| `GET /api/health` | Liveness: the backend process answers |
+| `GET /api/ready` | Readiness: the database answers too; `503` while it does not |
+
+- Compose starts the backend only after PostgreSQL reports healthy (`pg_isready`).
+- The backend also waits on its own: it retries the database connection with exponential backoff (up to 30 attempts), so it survives a database that comes up late.
+- On startup the backend applies the numbered SQL files in `backend/migrations/` that are not applied yet. A PostgreSQL advisory lock makes sure only one backend instance migrates at a time.
+- If the database goes away at runtime, `/api/ready` answers `503`; once it is back, the connection pool reconnects without a restart.
+
+Try it:
 
 ```bash
-docker compose run --rm --no-deps backend pytest
+docker compose stop db && curl -i http://localhost:8080/api/ready   # 503
+docker compose start db && sleep 5 && curl -i http://localhost:8080/api/ready   # 200
+```
+
+## Tests
+
+The tests run in the backend container against their own database `mfa_test`, which is created and removed for each run.
+
+```bash
+docker compose run --rm backend pytest
 ```

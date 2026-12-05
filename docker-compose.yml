@@ -11,9 +11,21 @@ services:
   backend:
     build: ./backend
     # no ports: reachable only through the frontend gateway
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mfa}:${POSTGRES_PASSWORD:-mfa-dev-password}@db:5432/${POSTGRES_DB:-mfa}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@mfa.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
     depends_on:
-      - db
-      - mail
+      db:
+        condition: service_healthy   # start only once PostgreSQL accepts connections
+      mail:
+        condition: service_started
 
   db:
     image: postgres:16-alpine
@@ -21,6 +33,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-mfa}
       POSTGRES_USER: ${POSTGRES_USER:-mfa}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mfa-dev-password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
 

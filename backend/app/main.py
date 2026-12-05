@@ -2,13 +2,42 @@
 
 All routes live under /api, because the nginx gateway forwards /api/* unchanged.
 """
-from fastapi import FastAPI
+import logging
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from psycopg_pool import PoolTimeout
+
+from app.config import Settings
+from app.db import create_pool, migrate, wait_for_db
+from app.repositories.users import UserRepository
+from app.services.accounts import ensure_admin
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = Settings.from_env()
+    wait_for_db(settings.database_url, settings.db_connect_attempts)
+    migrate(settings.database_url)
+    pool = create_pool(settings.database_url)
+    if ensure_admin(UserRepository(pool), settings.admin_email, settings.admin_password):
+        log.info("Created admin account %s", settings.admin_email)
+    app.state.pool = pool
+    yield
+    pool.close()
+
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.1.0",
+    version="0.2.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
+    lifespan=lifespan,
 )
 
 
@@ -16,3 +45,14 @@ app = FastAPI(
 def health() -> dict:
     """Liveness: the process is up and answers requests."""
     return {"status": "ok"}
+
+
+@app.get("/api/ready")
+def ready(request: Request) -> JSONResponse:
+    """Readiness: the database answers. 503 while it does not."""
+    try:
+        with request.app.state.pool.connection(timeout=2) as con:
+            con.execute("SELECT 1")
+    except (psycopg.OperationalError, PoolTimeout):
+        return JSONResponse({"status": "not ready", "database": "unreachable"}, status_code=503)
+    return JSONResponse({"status": "ready", "database": "ok"})
