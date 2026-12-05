@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.3.0, start page rebuilt 1:1 from the original Streamlit app (look only). The login follows in the next iterations.
+> **Status:** v0.4.0, registration with email confirmation. The login follows in the next iteration.
 
 ## Architecture
 
@@ -40,6 +40,17 @@ docker compose up --build
 
 If another project already uses port 8080 or 8025, set `FRONTEND_PORT` and `MAILPIT_PORT` in `.env`.
 
+## API
+
+All routes are under `/api/v1` and documented at `/api/docs`. Errors use one format, `application/problem+json` (RFC 9457), and the frontend shows their `detail` text.
+
+| Method | Path | Purpose | Answer |
+|---|---|---|---|
+| POST | `/api/v1/users` | Register (`email`, `password`, `repeat`). The same answer for a new and a taken address; the mail goes out after the response | `202` / `400` |
+| POST | `/api/v1/users/verify` | Confirm the address with the token from the mail link (`token`); a token works once and for 24 hours | `204` / `400` |
+
+Try the registration: create an account on the start page, open the mail in Mailpit and click the link.
+
 ## Frontend
 
 Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/public/`).
@@ -47,7 +58,9 @@ Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/
 - `css/tokens.css`: colours, fonts and radii, taken 1:1 from the original Streamlit app
 - `css/components.css`: tabs, form card, inputs with password reveal, buttons, cards, chips
 - `css/landing.css`: layout of the start page
-- `js/ui.js`: tab switching (also with the arrow keys) and the password reveal
+- `js/ui.js`: tab switching (also with the arrow keys), password reveal, alerts
+- `js/api.js`: small client for the REST API, reads problem+json errors
+- `js/landing.js`: registration and the confirmation link (`?verify=`)
 - `docs/reference/`: screenshots of the original app, the template for the rebuild
 
 The font Source Sans Pro is licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).

@@ -10,6 +10,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
+from app import problems
+from app.api import users as users_api
 from app.config import Settings
 from app.db import create_pool, migrate, wait_for_db
 from app.repositories.users import UserRepository
@@ -28,17 +30,20 @@ async def lifespan(app: FastAPI):
     if ensure_admin(UserRepository(pool), settings.admin_email, settings.admin_password):
         log.info("Created admin account %s", settings.admin_email)
     app.state.pool = pool
+    app.state.settings = settings
     yield
     pool.close()
 
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.2.0",
+    version="0.4.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )
+problems.install(app)
+app.include_router(users_api.router)
 
 
 @app.get("/api/health")

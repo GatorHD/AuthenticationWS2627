@@ -1,5 +1,4 @@
 // Behaviour of the shared building blocks: tabs and password reveal.
-// Forms do not talk to the API yet (v0.3.0 is the look only).
 
 document.querySelectorAll('[role="tablist"]').forEach((list) => {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
@@ -33,6 +32,13 @@ document.querySelectorAll(".reveal").forEach((button) => {
   });
 });
 
-document.querySelectorAll("form").forEach((form) => {
-  form.addEventListener("submit", (e) => e.preventDefault());
-});
+// Show one alert in a slot, replacing the previous one (like a Streamlit rerun).
+function showAlert(slot, kind, text) {
+  slot.replaceChildren();
+  if (!text) return;
+  const box = document.createElement("div");
+  box.className = `alert alert-${kind}`;
+  box.setAttribute("role", kind === "error" ? "alert" : "status");
+  box.textContent = text;
+  slot.append(box);
+}

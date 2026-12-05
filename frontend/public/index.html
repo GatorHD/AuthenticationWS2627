@@ -29,6 +29,7 @@
       <section class="login" aria-labelledby="login-title">
         <h2 class="panel-title" id="login-title">Log in</h2>
         <p class="panel-lede">Step 1 of 3: your password. The second factor follows.</p>
+        <div class="alert-slot notice" id="notice"></div>
 
         <div class="tabs" role="tablist" aria-label="Log in or create account">
           <button class="tab" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true">Log in</button>
@@ -84,6 +85,7 @@
             </div>
             <button class="btn btn-primary" type="submit">Create account</button>
           </form>
+          <div class="alert-slot" id="register-alert"></div>
         </div>
       </section>
     </div>
@@ -109,5 +111,7 @@
     </div>
   </main>
   <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/landing.js"></script>
 </body>
 </html>

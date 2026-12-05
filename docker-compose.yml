@@ -15,6 +15,10 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-mfa}:${POSTGRES_PASSWORD:-mfa-dev-password}@db:5432/${POSTGRES_DB:-mfa}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@mfa.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      # Address in the links sent by mail: must be the address the browser uses
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:${FRONTEND_PORT:-8080}}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready', timeout=2)"]
       interval: 10s

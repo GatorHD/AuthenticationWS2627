@@ -9,6 +9,10 @@ class Settings:
     admin_email: str
     admin_password: str
     db_connect_attempts: int
+    smtp_host: str
+    smtp_port: int
+    mail_from: str
+    app_base_url: str          # used in the links sent by mail
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -18,4 +22,8 @@ class Settings:
             admin_email=os.environ.get("ADMIN_EMAIL", "admin@mfa.local"),
             admin_password=os.environ.get("ADMIN_PASSWORD", "admin"),
             db_connect_attempts=int(os.environ.get("DB_CONNECT_ATTEMPTS", "30")),
+            smtp_host=os.environ.get("SMTP_HOST", "localhost"),
+            smtp_port=int(os.environ.get("SMTP_PORT", "1025")),
+            mail_from=os.environ.get("MAIL_FROM", "MFA Service <no-reply@mfa.local>"),
+            app_base_url=os.environ.get("APP_BASE_URL", "http://localhost:8080").rstrip("/"),
         )

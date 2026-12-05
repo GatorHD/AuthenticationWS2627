@@ -38,6 +38,15 @@ class UserRepository:
                 (normalize_email(email), password_hash, is_admin, verified),
             ).fetchone()
 
+    def mark_verified(self, user_id: int) -> None:
+        with self._pool.connection() as con:
+            con.execute("UPDATE users SET verified = true WHERE id = %s", (user_id,))
+
+    def get_by_id(self, user_id: int) -> User | None:
+        with self._pool.connection() as con:
+            cur = con.cursor(row_factory=class_row(User))
+            return cur.execute(f"SELECT {_COLUMNS} FROM users WHERE id = %s", (user_id,)).fetchone()
+
     def get_by_email(self, email: str) -> User | None:
         with self._pool.connection() as con:
             cur = con.cursor(row_factory=class_row(User))
