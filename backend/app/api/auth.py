@@ -58,8 +58,8 @@ def mail_code(mfa_session: str | None = Cookie(default=None),
 
 @router.post("/login/verify")
 def verify(body: SecondFactor, response: Response, mfa_session: str | None = Cookie(default=None),
-           sessions=Depends(deps.sessions), logins=Depends(deps.logins), settings=Depends(deps.settings)) -> dict:
-    token = auth.verify_second_factor(sessions, logins, mfa_session, body.method, body.code)
+           sessions=Depends(deps.sessions), users=Depends(deps.users), logins=Depends(deps.logins), settings=Depends(deps.settings)) -> dict:
+    token = auth.verify_second_factor(sessions, users, logins, mfa_session, body.method, body.code)
     _set_cookie(response, token, auth.SESSION_VALID_FOR, settings)
     return {"state": "authenticated"}
 

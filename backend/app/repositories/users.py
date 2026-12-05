@@ -42,6 +42,30 @@ class UserRepository:
         with self._pool.connection() as con:
             con.execute("UPDATE users SET verified = true WHERE id = %s", (user_id,))
 
+    def get_totp(self, user_id: int) -> tuple[str | None, int | None]:
+        """(secret, last used time step); secret is None if no app is set up."""
+        with self._pool.connection() as con:
+            row = con.execute("SELECT totp_secret, totp_last_step FROM users WHERE id = %s",
+                              (user_id,)).fetchone()
+        return (row[0], row[1]) if row else (None, None)
+
+    def enable_totp(self, user_id: int, secret: str, step: int) -> None:
+        """Store the secret after the user confirmed a first code (that step counts as used)."""
+        with self._pool.connection() as con:
+            con.execute("UPDATE users SET totp_secret = %s, totp_last_step = %s WHERE id = %s",
+                        (secret, step, user_id))
+
+    def use_totp_step(self, user_id: int, step: int) -> bool:
+        """Mark a time step as used. False if it (or a later one) was used already.
+
+        The condition in the UPDATE makes this atomic: of two requests with the same code,
+        maybe on two backend instances, only one changes the row.
+        """
+        with self._pool.connection() as con:
+            cur = con.execute("UPDATE users SET totp_last_step = %s WHERE id = %s "
+                              "AND (totp_last_step IS NULL OR totp_last_step < %s)", (step, user_id, step))
+        return cur.rowcount == 1
+
     def get_by_id(self, user_id: int) -> User | None:
         with self._pool.connection() as con:
             cur = con.cursor(row_factory=class_row(User))

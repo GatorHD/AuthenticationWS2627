@@ -223,11 +223,49 @@ button, input { font: inherit; color: inherit; }
 .button-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .button-row > * { justify-self: start; }   /* buttons only as wide as their text */
 
+/* ---- Stat tiles (logged-in page) ------------------------------------------ */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.35rem; }
+.tile .k { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.tile .v { font-family: var(--serif); font-size: 2rem; color: var(--ink); margin-top: 0.25rem; }
+.tile.blue .k { color: var(--blue); } .tile.green .k { color: var(--green); } .tile.lilac .k { color: var(--lilac); }
+
+/* ---- Subheader (st.subheader) and plain text ------------------------------ */
+.subheader { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.2;
+             letter-spacing: -0.005em; margin: 0 0 -1px; padding: 0.5rem 0 1rem; color: var(--ink); }
+.text { font-size: 20px; margin: 0; }
+.account-section { margin-top: 25px; }     /* 1.5 rem spacer below the tiles, as measured */
+.after-gap { margin-top: var(--gap); }
+.text b { font-weight: 600; }
+
+/* ---- Expander (st.expander) with a code block (st.code) ------------------- */
+.expander { border: 1px solid rgba(244, 247, 251, 0.2); border-radius: var(--radius-control); }
+.expander summary {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; font-size: 20px; line-height: 1.6; cursor: pointer; list-style: none;
+}
+.expander summary::-webkit-details-marker { display: none; }
+.expander summary:hover, .expander[open] summary { color: var(--green); }
+.expander summary svg { flex: none; width: 20px; height: 20px; fill: currentColor; transition: transform .15s; }
+.expander[open] summary svg { transform: rotate(180deg); }
+.expander .body { padding: 0 16px 16px; }
+.expander .body > * + * { margin-top: var(--gap); }
+.code-box { position: relative; margin: 0; padding: 16px 44px 16px 16px; border-radius: var(--radius-control);
+            background: rgb(16, 37, 71); font-family: var(--mono); font-size: 14px; line-height: 1.6; overflow-x: auto; }
+.code-box .copy { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 4px; border: 0;
+                  border-radius: 4px; background: none; color: var(--muted); cursor: pointer; opacity: 0; }
+.code-box:hover .copy, .code-box .copy:focus-visible { opacity: 1; }
+.code-box .copy svg { width: 20px; height: 20px; fill: currentColor; }
+.code-box code { font: inherit; }
+.caption { font-size: 20px; color: rgba(244, 247, 251, 0.6); margin: 0; }
+.qr { display: block; width: 240px; height: 240px; }
+
 /* ---- Small screens: Streamlit switches to 1 rem side padding ------------- */
 @media (max-width: 640px) {
   .page { padding: calc(1.5rem + var(--gap)) 1rem 3rem; }
   .columns-main-side { grid-template-columns: minmax(0, 1fr); }
   .button-row { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

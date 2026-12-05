@@ -1,5 +1,6 @@
 """/api/v1/me: the logged-in account (only after both factors)."""
-from fastapi import APIRouter, Cookie, Depends
+from fastapi import APIRouter, Cookie, Depends, Response, status
+from pydantic import BaseModel
 
 from app.api import deps
 from app.services import auth
@@ -18,3 +19,20 @@ def me(mfa_session: str | None = Cookie(default=None),
         "has_app": session.has_app,
         "login_count": logins.count(session.user_id),
     }
+
+
+class Code(BaseModel):
+    code: str
+
+
+@router.post("/totp", status_code=status.HTTP_201_CREATED)
+def start_totp_setup(mfa_session: str | None = Cookie(default=None), sessions=Depends(deps.sessions)) -> dict:
+    """Start setting up the authenticator app: secret, otpauth:// address and QR code."""
+    return auth.start_totp_setup(sessions, mfa_session)
+
+
+@router.post("/totp/confirm", status_code=status.HTTP_204_NO_CONTENT)
+def confirm_totp_setup(body: Code, mfa_session: str | None = Cookie(default=None),
+                       sessions=Depends(deps.sessions), users=Depends(deps.users)) -> Response:
+    auth.confirm_totp_setup(sessions, users, mfa_session, body.code)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

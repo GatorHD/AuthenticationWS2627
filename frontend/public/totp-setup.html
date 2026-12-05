@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
+      <ol class="steps" aria-label="Progress">
+        <li class="step done">1. Password</li>
+        <li class="step done">2. Second factor</li>
+        <li class="step on" aria-current="step">3. Verified</li>
+      </ol>
+    </header>
+
+    <div class="columns-main-side">
+      <section>
+        <h1 class="page-title">Set up your authenticator app</h1>
+        <p class="page-lede">1. Open the app and tap <b>+</b>, then <b>Scan a QR code</b>.<br>
+          2. Scan the code below.<br>
+          3. Enter the 6-digit code the app shows to confirm.</p>
+
+        <img class="qr" id="qr" alt="QR code for the authenticator app">
+
+        <details class="expander after-gap">
+          <summary>Cannot scan? Enter the key by hand
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+          </summary>
+          <div class="body">
+            <pre class="code-box"><code id="secret"></code><button class="copy" type="button" id="copy" aria-label="Copy to clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></pre>
+            <p class="caption">Type: time-based (TOTP), SHA-1, 6 digits, 30 seconds</p>
+          </div>
+        </details>
+
+        <form class="form-card after-gap" id="form-confirm" novalidate>
+          <div class="field">
+            <label for="code">Code from the app</label>
+            <div class="input">
+              <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+              <span class="counter" id="counter" aria-hidden="true">0/6</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-auto" type="submit">Confirm and activate</button>
+        </form>
+        <div class="alert-slot" id="confirm-alert"></div>
+        <div class="after-gap"><button class="btn btn-secondary" type="button" id="cancel">Cancel</button></div>
+      </section>
+
+      <aside class="card green">
+        <div class="label">Which app?</div>
+        <div class="h">Ente Auth or any TOTP app</div>
+        <p>Free and open source: Ente Auth or 2FAS (Android and iOS). Google and Microsoft Authenticator work too.</p>
+      </aside>
+    </div>
+  </main>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/totp-setup.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@ from app.problems import Problem
 from app.repositories.logins import LoginRepository
 from app.repositories.sessions import Session, SessionRepository
 from app.repositories.users import UserRepository
+from app import totp
 from app.services import mail_otp
 
 PENDING_VALID_FOR = timedelta(minutes=10)   # time to finish the second factor
@@ -64,7 +65,7 @@ def send_mail_code(sessions: SessionRepository, settings: Settings, token: str |
     sessions.set_mail_code(token, mail_otp.code_hash(code), mail_otp.VALID_FOR)
 
 
-def verify_second_factor(sessions: SessionRepository, logins: LoginRepository,
+def verify_second_factor(sessions: SessionRepository, users: UserRepository, logins: LoginRepository,
                          token: str | None, method: str, code: str) -> str:
     """Check the second factor. Returns the token of the new authenticated session."""
     session = pending(sessions, token)
@@ -75,7 +76,12 @@ def verify_second_factor(sessions: SessionRepository, logins: LoginRepository,
         if result == "wrong":
             raise Problem(401, "The code is wrong.")
     elif method == "app":
-        raise Problem(400, NO_APP)   # the authenticator app follows in v0.7.0
+        secret, last_step = users.get_totp(session.user_id)
+        if secret is None:
+            raise Problem(400, NO_APP)
+        step = totp.matching_step(secret, code, last_step)
+        if step is None or not users.use_totp_step(session.user_id, step):
+            raise Problem(401, "The code is wrong or has already been used. Wait for the next code.")
     else:
         raise Problem(400, "Unknown method. Use 'mail' or 'app'.")
     new_token = sessions.authenticate(token, method, SESSION_VALID_FOR)
@@ -83,3 +89,26 @@ def verify_second_factor(sessions: SessionRepository, logins: LoginRepository,
         raise Problem(401, "No login in progress. Please log in again.")
     logins.record(session.user_id, method)
     return new_token
+
+
+def start_totp_setup(sessions: SessionRepository, token: str | None) -> dict:
+    """New secret for the authenticator app; it waits in the session until confirmed."""
+    session = authenticated(sessions, token)
+    if session.has_app:
+        raise Problem(409, "The authenticator app is already active for this account.")
+    secret = totp.new_secret()
+    sessions.set_totp_pending(token, secret)
+    uri = totp.provisioning_uri(secret, session.email)
+    return {"secret": secret, "otpauth_uri": uri, "qr_code": totp.qr_svg_data_url(uri),
+            "digits": totp.DIGITS, "period": totp.PERIOD, "algorithm": "SHA1"}
+
+
+def confirm_totp_setup(sessions: SessionRepository, users: UserRepository, token: str | None, code: str) -> None:
+    session = authenticated(sessions, token)
+    if not session.totp_pending_secret:
+        raise Problem(400, "No setup in progress. Start it again with 'Set up authenticator app'.")
+    step = totp.matching_step(session.totp_pending_secret, code, None)
+    if step is None:
+        raise Problem(400, "The code does not match. Check that the phone's time is set automatically.")
+    users.enable_totp(session.user_id, session.totp_pending_secret, step)
+    sessions.set_totp_pending(token, None)

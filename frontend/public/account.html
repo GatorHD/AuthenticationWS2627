@@ -20,9 +20,23 @@
 
     <h1 class="page-title">You are logged in</h1>
     <p class="page-lede">Welcome, <b id="account-email"></b>. Both factors were verified and your session is active.</p>
-    <!-- Tiles, login history and the authenticator app setup follow in v0.7.0 and v0.8.0. -->
-    <button class="btn btn-secondary" type="button" id="logout">Log out</button>
+
+    <div class="tiles">
+      <div class="tile blue"><div class="k">Second factor</div><div class="v" id="tile-method"></div></div>
+      <div class="tile lilac"><div class="k">Your logins</div><div class="v" id="tile-logins"></div></div>
+      <div class="tile green"><div class="k">Role</div><div class="v" id="tile-role"></div></div>
+    </div>
+
+    <section class="account-section">
+      <div class="alert-slot notice" id="flash"></div>
+      <h3 class="subheader">Authenticator app</h3>
+      <p class="text" id="app-active" hidden>Active. You can choose <b>App</b> as second factor when you log in.</p>
+      <div id="app-setup" hidden><button class="btn btn-primary btn-auto" type="button" id="setup">Set up authenticator app</button></div>
+      <!-- Login history and the admin tables follow in v0.8.0. -->
+      <div class="after-gap"><button class="btn btn-secondary" type="button" id="logout">Log out</button></div>
+    </section>
   </main>
+  <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
   <script src="js/account.js"></script>
 </body>

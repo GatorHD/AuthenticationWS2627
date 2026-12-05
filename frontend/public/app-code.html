@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
+      <ol class="steps" aria-label="Progress">
+        <li class="step done">1. Password</li>
+        <li class="step on" aria-current="step">2. Second factor</li>
+        <li class="step">3. Verified</li>
+      </ol>
+    </header>
+
+    <div class="columns-main-side">
+      <section>
+        <h1 class="page-title">Enter the code from your app</h1>
+        <p class="page-lede">Account: <b id="account-email"></b></p>
+
+        <form class="form-card" id="form-code" novalidate>
+          <div class="field">
+            <label for="code">Code</label>
+            <div class="input">
+              <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+              <span class="counter" id="counter" aria-hidden="true">0/6</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-auto" type="submit">Verify</button>
+        </form>
+        <div class="alert-slot" id="verify-alert"></div>
+        <div class="after-gap"><button class="btn btn-secondary" type="button" id="cancel">Cancel</button></div>
+      </section>
+
+      <aside class="card green">
+        <div class="label">Where is my code?</div>
+        <div class="h">Open your authenticator app</div>
+        <p>Look for the entry <b>MFA Service</b>. The code changes every 30 seconds; each code works only once.</p>
+      </aside>
+    </div>
+  </main>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app-code.js"></script>
+</body>
+</html>

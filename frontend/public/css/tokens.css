@@ -7,6 +7,8 @@
              src: url("../fonts/SourceSansPro-SemiBold.woff2") format("woff2"); }
 @font-face { font-family: "Source Sans Pro"; font-weight: 700; font-display: swap;
              src: url("../fonts/SourceSansPro-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-weight: 400; font-display: swap;
+             src: url("../fonts/SourceCodePro-Regular.woff2") format("woff2"); }
 
 :root {
   --bg: #0a1a33;
@@ -23,6 +25,7 @@
 
   --sans: "Source Sans Pro", sans-serif;
   --serif: Georgia, "Times New Roman", serif;
+  --mono: "Source Code Pro", monospace;
   --radius: 10px;
   --radius-control: 8px;
   --gap: 1rem;                      /* vertical gap between blocks, as in Streamlit */

@@ -26,6 +26,7 @@ class Session:
     mfa_method: str | None
     mail_code_hash: str | None
     mail_code_valid: bool    # a code was sent and has not expired
+    totp_pending_secret: str | None   # authenticator app being set up
 
 
 class SessionRepository:
@@ -48,7 +49,7 @@ class SessionRepository:
             return cur.execute(
                 "SELECT u.id AS user_id, u.email, u.is_admin, u.totp_secret IS NOT NULL AS has_app, "
                 "s.state, s.mfa_method, s.mail_code_hash, "
-                "coalesce(s.mail_code_expires_at > now(), false) AS mail_code_valid "
+                "coalesce(s.mail_code_expires_at > now(), false) AS mail_code_valid, s.totp_pending_secret "
                 "FROM sessions s JOIN users u ON u.id = s.user_id "
                 "WHERE s.token_hash = %s AND s.expires_at > now()", (_hash(token),)).fetchone()
 
@@ -57,6 +58,11 @@ class SessionRepository:
         with self._pool.connection() as con:
             con.execute("UPDATE sessions SET mail_code_hash = %s, mail_code_expires_at = now() + %s "
                         "WHERE token_hash = %s", (code_hash, valid_for, _hash(token)))
+
+    def set_totp_pending(self, token: str, secret: str | None) -> None:
+        with self._pool.connection() as con:
+            con.execute("UPDATE sessions SET totp_pending_secret = %s WHERE token_hash = %s",
+                        (secret, _hash(token)))
 
     def authenticate(self, token: str, method: str, valid_for: timedelta) -> str | None:
         """Finish the login: replace the pending session with a new authenticated one.

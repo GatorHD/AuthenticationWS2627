@@ -8,7 +8,7 @@ def test_migrations_run_only_once(pool, database_url):
     assert migrate(database_url) == []  # the pool fixture already migrated
     with pool.connection() as con:
         versions = [row[0] for row in con.execute("SELECT version FROM schema_migrations")]
-    assert versions == ["001_initial_schema"]
+    assert versions == ["001_initial_schema", "002_totp_setup"]
 
 
 def test_all_tables_exist(pool):

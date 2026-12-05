@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.6.0, complete login with password and a code by mail. The authenticator app follows in the next iteration.
+> **Status:** v0.7.0, second factor by mail or by authenticator app (TOTP, RFC 6238). Login history and admin views follow in the next iteration.
 
 ## Architecture
 
@@ -51,9 +51,13 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 | POST | `/api/v1/auth/login` | Login step 1 (`email`, `password`). Starts a login in state `mfa_pending` and sets the session cookie | `200` / `401` / `403` (not confirmed) |
 | GET | `/api/v1/auth/login` | The login in progress: account and the second factors it can use | `200` / `401` |
 | POST | `/api/v1/auth/login/mail-code` | Sends a 6-digit code by mail (valid for 5 minutes); a new code replaces the old one | `202` / `401` / `503` (mail server down) |
-| POST | `/api/v1/auth/login/verify` | Login step 2 (`method`: `mail`, `code`). Replaces the pending session with a new authenticated one (new cookie) | `200` / `401` (wrong) / `410` (expired) |
+| POST | `/api/v1/auth/login/verify` | Login step 2 (`method`: `mail` or `app`, `code`). Replaces the pending session with a new authenticated one (new cookie) | `200` / `401` (wrong or used) / `410` (expired) |
 | POST | `/api/v1/auth/logout` | Ends the session, whatever its state | `204` |
 | GET | `/api/v1/me` | The logged-in account: email, role, second factor of this session, number of logins | `200` / `401` |
+| POST | `/api/v1/me/totp` | Start setting up the authenticator app: secret, `otpauth://` address and QR code (SVG) | `201` / `401` / `409` (already active) |
+| POST | `/api/v1/me/totp/confirm` | Confirm the setup with a first code from the app (`code`) | `204` / `400` |
+
+TOTP is our own implementation of RFC 6238 (`backend/app/totp.py`, tested with the RFC test vectors), taken over from the original project: SHA-1, 6 digits, 30-second steps, one step of clock drift allowed. A code works only once: the last used time step is stored, and the check is a single conditional `UPDATE`, so two backend instances cannot both accept the same code. Try it with Ente Auth, 2FAS, Google or Microsoft Authenticator.
 
 The login is a small state machine kept in the `sessions` table (`mfa_pending` → `authenticated`), not in a backend process, so any backend instance can continue a login another one started. The mail code is stored only as a hash in the pending session. After the second factor the pending session is replaced by a new one with a fresh token, in one transaction: a parallel request with the same code (maybe on another instance) finds nothing to replace. The cookie `mfa_session` holds a random token (`HttpOnly`, `SameSite=Strict`, path `/api`); the database stores only its hash. Set `COOKIE_SECURE=true` when the app runs behind HTTPS.
 
@@ -70,10 +74,11 @@ Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/
 - `js/api.js`: small client for the REST API, reads problem+json errors
 - `js/landing.js`: login step 1, registration and the confirmation link (`?verify=`)
 - `second-factor.html`, `mail-code.html`: choice of the second factor and the mail code (only with a login in progress)
-- `account.html`: the logged-in page (only after both factors)
+- `app-code.html`: the code from the authenticator app
+- `account.html`, `totp-setup.html`: the logged-in page and the app setup (only after both factors)
 - `docs/reference/`: screenshots of the original app, the template for the rebuild
 
-The font Source Sans Pro is licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).
+The fonts Source Sans Pro and Source Code Pro are licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).
 
 ## Health and startup
 
@@ -84,7 +89,7 @@ The font Source Sans Pro is licensed under the SIL Open Font License (`frontend/
 
 - Compose starts the backend only after PostgreSQL reports healthy (`pg_isready`).
 - The backend also waits on its own: it retries the database connection with exponential backoff (up to 30 attempts), so it survives a database that comes up late.
-- On startup the backend applies the numbered SQL files in `backend/migrations/` that are not applied yet. A PostgreSQL advisory lock makes sure only one backend instance migrates at a time.
+- On startup the backend applies the numbered SQL files in `backend/migrations/` that are not applied yet (for example `002_totp_setup.sql` was applied to the running database by a plain restart). A PostgreSQL advisory lock makes sure only one backend instance migrates at a time.
 - If the database goes away at runtime, `/api/ready` answers `503`; once it is back, the connection pool reconnects without a restart.
 
 Try it:

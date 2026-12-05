@@ -1,8 +1,11 @@
-Source Sans Pro (Regular, SemiBold, Bold), taken unmodified from the Streamlit package
-that the original Streamlit version of this application used.
+Source Sans Pro (Regular, SemiBold, Bold) and Source Code Pro (Regular), taken
+unmodified from the Streamlit package that the original Streamlit version of this
+application used.
 
-Copyright 2010, 2012, 2014 Adobe Systems Incorporated (http://www.adobe.com/),
-with Reserved Font Name 'Source'.
+Source Sans Pro: Copyright 2010, 2012, 2014 Adobe Systems Incorporated
+(http://www.adobe.com/), with Reserved Font Name 'Source'.
+Source Code Pro: Copyright 2010, 2012 Adobe Systems Incorporated
+(http://www.adobe.com/), with Reserved Font Name 'Source'.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
