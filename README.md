@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.2.0, database schema and repository layer. The login follows in the next iterations.
+> **Status:** v0.3.0, start page rebuilt 1:1 from the original Streamlit app (look only). The login follows in the next iterations.
 
 ## Architecture
 
@@ -39,6 +39,18 @@ docker compose up --build
 - Admin account (created on the first start): `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, default `admin@mfa.local` / `admin`
 
 If another project already uses port 8080 or 8025, set `FRONTEND_PORT` and `MAILPIT_PORT` in `.env`.
+
+## Frontend
+
+Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/public/`).
+
+- `css/tokens.css`: colours, fonts and radii, taken 1:1 from the original Streamlit app
+- `css/components.css`: tabs, form card, inputs with password reveal, buttons, cards, chips
+- `css/landing.css`: layout of the start page
+- `js/ui.js`: tab switching (also with the arrow keys) and the password reveal
+- `docs/reference/`: screenshots of the original app, the template for the rebuild
+
+The font Source Sans Pro is licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).
 
 ## Health and startup
 

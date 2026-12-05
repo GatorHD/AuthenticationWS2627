@@ -1,0 +1,30 @@
+/* Design tokens, taken 1:1 from the STYLE block and .streamlit/config.toml of the
+   original Streamlit app. */
+
+@font-face { font-family: "Source Sans Pro"; font-weight: 400; font-display: swap;
+             src: url("../fonts/SourceSansPro-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans Pro"; font-weight: 600; font-display: swap;
+             src: url("../fonts/SourceSansPro-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Source Sans Pro"; font-weight: 700; font-display: swap;
+             src: url("../fonts/SourceSansPro-Bold.woff2") format("woff2"); }
+
+:root {
+  --bg: #0a1a33;
+  --surface: #11264a;
+  --surface-2: #16305a;
+  --line: #24406e;
+  --ink: #f4f7fb;
+  --muted: #a9b8cf;
+  --blue: #cfe3ff;
+  --green: #86d45b;
+  --lilac: #c8b4f4;
+  --button-dark: #0c1e3c;          /* background of secondary buttons */
+  --outline: rgba(255, 255, 255, 0.45);
+
+  --sans: "Source Sans Pro", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --radius: 10px;
+  --radius-control: 8px;
+  --gap: 1rem;                      /* vertical gap between blocks, as in Streamlit */
+  --page-width: 1120px;
+}

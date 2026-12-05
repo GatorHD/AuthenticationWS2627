@@ -1,0 +1,39 @@
+/* Start page: one headline over everything, then text and login side by side. */
+
+.eyebrow { font-size: 1.1rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+.headline {
+  font-family: var(--serif); font-weight: 400; color: var(--ink);
+  font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1.02; letter-spacing: -0.01em;
+  margin: 0.9rem 0 2.75rem; max-width: 15ch;
+}
+
+/* Two columns 1.15 : 1 with Streamlit's "large" gap (4 rem) */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.159fr) minmax(0, 1fr);
+  gap: 4rem;
+  align-items: start;
+}
+
+.intro p { color: var(--muted); font-size: 1.4rem; line-height: 1.65; max-width: 44ch; margin: 0; }
+.intro .chips { margin-top: 1.75rem; }
+
+.panel-title { font-family: var(--serif); font-size: 1.9rem; margin: 0 0 0.25rem; color: var(--ink); font-weight: 400; }
+.panel-lede { color: var(--muted); margin: 0 0 0.75rem; font-size: 20px; }
+.forgot { margin-top: var(--gap); }
+
+.moment {
+  font-family: var(--serif); color: #ffffff; font-size: clamp(2rem, 4.5vw, 3.6rem); line-height: 1.1;
+  padding: 4.5rem 0 1rem; border-top: 1px solid var(--line);
+  margin: calc(4rem + var(--gap)) 0 0;
+}
+.section-title { font-family: var(--serif); font-size: 2rem; margin: 1rem 0 1.25rem; color: var(--ink); font-weight: 400; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+
+@media (max-width: 640px) {
+  .headline { margin-bottom: 1.75rem; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 3rem; }   /* Streamlit: stacked columns 48 px apart */
+  .moment { padding-top: 3rem; margin-top: calc(2.5rem + var(--gap)); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+}

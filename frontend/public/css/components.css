@@ -1,0 +1,163 @@
+/* Reusable building blocks, rebuilt after the Streamlit widgets of the original app.
+   Sizes are measured from the running original (desktop 1440 px and mobile 375 px). */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; color: inherit; }
+
+/* Page frame: Streamlit's block container (max 1120 px, 48/80 px padding)
+   plus the 1rem gap Streamlit leaves above the first element. */
+.page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: calc(3rem + var(--gap)) 5rem 3rem;
+}
+
+.stack > * + * { margin-top: var(--gap); }
+
+/* ---- Tabs (st.tabs) ------------------------------------------------------ */
+.tabs {
+  display: flex;
+  gap: 1rem;
+  box-shadow: inset 0 -2px 0 var(--line);   /* the full-width base line */
+}
+.tab {
+  position: relative;
+  height: 42px;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.tab:hover, .tab[aria-selected="true"] { color: var(--green); }
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--green);
+}
+.tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.tab-panel { margin-top: var(--gap); }
+.tab-panel[hidden] { display: none; }
+
+/* ---- Form card (st.form) ------------------------------------------------- */
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.form-card > * + * { margin-top: var(--gap); }
+
+/* ---- Text input (st.text_input) ------------------------------------------ */
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 19px;
+  line-height: 1.6;
+}
+.input {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.input:focus-within { border-color: var(--green); }
+.input input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.4;
+  outline: none;
+}
+.reveal {                          /* eye icon in password fields */
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.reveal svg { width: 20px; height: 20px; fill: currentColor; }
+.reveal .icon-hide { display: none; }
+.reveal[aria-pressed="true"] .icon-show { display: none; }
+.reveal[aria-pressed="true"] .icon-hide { display: block; }
+
+/* ---- Buttons (st.button / st.form_submit_button) ------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 20px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.btn-primary { width: 100%; background: var(--green); border-color: var(--green); color: var(--bg); }
+.btn-primary:hover { filter: brightness(1.07); }
+.btn-secondary { background: var(--button-dark); border-color: var(--outline); color: #ffffff; }
+.btn-secondary:hover { border-color: var(--green); }
+.btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* ---- Cards ---------------------------------------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.5rem 1.3rem;
+  transition: transform .2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .label { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.card .h { font-family: var(--serif); font-size: 1.45rem; line-height: 1.25; margin: 0.5rem 0; color: var(--ink); }
+.card p { margin: 0; color: var(--muted); font-size: 20px; line-height: 1.6; }
+.card.blue .label { color: var(--blue); }
+.card.green .label { color: var(--green); }
+.card.lilac .label { color: var(--lilac); }
+
+/* ---- Chips ---------------------------------------------------------------- */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.35rem 0.95rem;
+  font-size: 1.15rem;
+}
+
+/* ---- Small screens: Streamlit switches to 1 rem side padding ------------- */
+@media (max-width: 640px) {
+  .page { padding: calc(1.5rem + var(--gap)) 1rem 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
