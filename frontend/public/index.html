@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <style>
+    /* Placeholder until v0.3.0 brings the full design system. */
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #0a1a33; color: #f4f7fb; font-family: system-ui, sans-serif; }
+    main { max-width: 36rem; padding: 2rem; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 2.6rem; margin: 0 0 1rem; }
+    p { color: #a9b8cf; font-size: 1.2rem; line-height: 1.6; }
+    .ok { color: #86d45b; } .fail { color: #ff8a80; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MFA Service</h1>
+    <p>Placeholder page (v0.1.0). The login follows in the next iterations.</p>
+    <p>Backend: <span id="status">checking&hellip;</span></p>
+  </main>
+  <script>
+    const status = document.getElementById("status");
+    fetch("/api/health")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => { status.textContent = data.status; status.className = "ok"; })
+      .catch(() => { status.textContent = "not reachable"; status.className = "fail"; });
+  </script>
+</body>
+</html>

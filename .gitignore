@@ -1,1 +1,10 @@
 plan.md
+
+# Local settings and secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
