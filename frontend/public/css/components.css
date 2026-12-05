@@ -137,6 +137,8 @@ button, input { font: inherit; color: inherit; }
 }
 .alert-error { background: rgba(255, 108, 108, 0.2); color: rgb(255, 222, 222); }
 .alert-success { background: rgba(61, 213, 109, 0.2); color: rgb(223, 253, 233); }
+/* Warning follows the same Streamlit scheme (yellow 70 at 20 %, text yellow 20); not measured */
+.alert-warning { background: rgba(255, 227, 18, 0.2); color: rgb(255, 255, 194); }
 .tab-panel > .alert-slot > .alert { margin-top: var(--gap); }
 .notice > .alert { margin-bottom: var(--gap); }   /* above the tabs, like st.success */
 .btn:disabled { opacity: 0.6; cursor: progress; }
@@ -168,9 +170,35 @@ button, input { font: inherit; color: inherit; }
   font-size: 1.15rem;
 }
 
+/* ---- Inner pages: top bar with product name and step chips ---------------- */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 0.75rem; padding: 0 0 1.1rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line);
+}
+.brand { font-family: var(--serif); font-size: 1.25rem; color: var(--ink); }
+.brand span { color: var(--muted); margin-left: 0.5rem; }
+.steps { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.step { font-size: 1.1rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.75rem; }
+.step.done { color: var(--ink); }
+.step.on { color: var(--bg); background: #ffffff; border-color: #ffffff; font-weight: 700; }
+
+.page-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.2rem);
+              line-height: 1.05; margin: 0 0 0.6rem; color: var(--ink); }
+.page-lede { color: var(--muted); font-size: 20px; margin: 0 0 1.75rem; max-width: 52ch; }
+.page-lede b, .account b { color: var(--ink); font-weight: 700; }
+.account { font-size: 20px; color: var(--muted); margin: 0 0 1rem; }
+
+/* Main and side column 3 : 2 with Streamlit's "large" gap */
+.columns-main-side { display: grid; grid-template-columns: minmax(0, 544fr) minmax(0, 352fr); gap: 4rem; align-items: start; }
+/* Two buttons side by side (st.columns(2) with the small gap) */
+.button-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.button-row > :nth-child(2) { justify-self: start; }
+
 /* ---- Small screens: Streamlit switches to 1 rem side padding ------------- */
 @media (max-width: 640px) {
   .page { padding: calc(1.5rem + var(--gap)) 1rem 3rem; }
+  .columns-main-side { grid-template-columns: minmax(0, 1fr); }
+  .button-row { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

@@ -5,7 +5,11 @@ import psycopg
 import pytest
 from psycopg import conninfo, sql
 
+from fastapi.testclient import TestClient
+
 from app.db import create_pool, migrate
+from app.main import app
+from app.services import registration
 
 TEST_DB = "mfa_test"
 TABLES = "users, sessions, tokens, attempts, logins"
@@ -33,3 +37,15 @@ def pool(database_url):
         con.execute(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE")
     yield pool
     pool.close()
+
+
+@pytest.fixture
+def client(pool, database_url, monkeypatch):
+    """API client on the test database; mails are collected instead of sent."""
+    sent = []
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("APP_BASE_URL", "http://mfa.test")
+    monkeypatch.setattr(registration, "send_mail", lambda _settings, to, subject, body: sent.append((to, subject, body)))
+    with TestClient(app) as c:
+        c.sent = sent
+        yield c

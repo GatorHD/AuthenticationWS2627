@@ -34,5 +34,20 @@ document.getElementById("form-register").addEventListener("submit", async (event
   }
 });
 
-// Login follows in v0.5.0.
-document.getElementById("form-login").addEventListener("submit", (event) => event.preventDefault());
+// Login, step 1: the password. On success the backend sets the session cookie
+// (state mfa_pending) and the second-factor page takes over.
+document.getElementById("form-login").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const slot = document.getElementById("login-alert");
+  const button = form.querySelector("[type=submit]");
+  button.disabled = true;
+  const result = await apiPost("/auth/login", { email: form.email.value, password: form.password.value });
+  button.disabled = false;
+  if (result.ok) {
+    location.assign("/second-factor");
+    return;
+  }
+  // 403: password correct but address not confirmed yet (a warning, as in the original)
+  showAlert(slot, result.status === 403 ? "warning" : "error", result.detail);
+});

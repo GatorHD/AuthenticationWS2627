@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.4.0, registration with email confirmation. The login follows in the next iteration.
+> **Status:** v0.5.0, login step 1 (password), session and logout. The second factor follows in the next iteration.
 
 ## Architecture
 
@@ -48,6 +48,11 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 |---|---|---|---|
 | POST | `/api/v1/users` | Register (`email`, `password`, `repeat`). The same answer for a new and a taken address; the mail goes out after the response | `202` / `400` |
 | POST | `/api/v1/users/verify` | Confirm the address with the token from the mail link (`token`); a token works once and for 24 hours | `204` / `400` |
+| POST | `/api/v1/auth/login` | Login step 1 (`email`, `password`). Starts a login in state `mfa_pending` and sets the session cookie | `200` / `401` / `403` (not confirmed) |
+| GET | `/api/v1/auth/login` | The login in progress: account and the second factors it can use | `200` / `401` |
+| POST | `/api/v1/auth/logout` | Ends the session, whatever its state | `204` |
+
+The login is a small state machine kept in the `sessions` table (`mfa_pending` → `authenticated`), not in a backend process. The cookie `mfa_session` holds a random token (`HttpOnly`, `SameSite=Strict`, path `/api`); the database stores only its hash. Set `COOKIE_SECURE=true` when the app runs behind HTTPS.
 
 Try the registration: create an account on the start page, open the mail in Mailpit and click the link.
 
@@ -60,7 +65,8 @@ Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/
 - `css/landing.css`: layout of the start page
 - `js/ui.js`: tab switching (also with the arrow keys), password reveal, alerts
 - `js/api.js`: small client for the REST API, reads problem+json errors
-- `js/landing.js`: registration and the confirmation link (`?verify=`)
+- `js/landing.js`: login step 1, registration and the confirmation link (`?verify=`)
+- `second-factor.html`, `js/second-factor.js`: the second-factor page (only with a login in progress)
 - `docs/reference/`: screenshots of the original app, the template for the rebuild
 
 The font Source Sans Pro is licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).

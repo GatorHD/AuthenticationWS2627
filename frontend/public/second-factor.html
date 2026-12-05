@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
+      <ol class="steps" aria-label="Progress">
+        <li class="step done">1. Password</li>
+        <li class="step on" aria-current="step">2. Second factor</li>
+        <li class="step">3. Verified</li>
+      </ol>
+    </header>
+
+    <div class="columns-main-side">
+      <section>
+        <h1 class="page-title">Choose your second factor</h1>
+        <p class="page-lede">Your password is correct. Now confirm that it is really you.</p>
+        <p class="account">Account: <b id="account-email"></b></p>
+        <!-- The choice between app and mail follows in v0.6.0. -->
+        <div class="button-row">
+          <span></span>
+          <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
+        </div>
+      </section>
+
+      <aside class="card blue">
+        <div class="label">Why a second factor?</div>
+        <div class="h">A password alone is not enough</div>
+        <p>Passwords leak, get reused or guessed. A second factor means an attacker also needs your inbox or your phone.</p>
+      </aside>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/second-factor.js"></script>
+</body>
+</html>

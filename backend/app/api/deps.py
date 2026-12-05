@@ -2,6 +2,7 @@
 from fastapi import Request
 
 from app.config import Settings
+from app.repositories.sessions import SessionRepository
 from app.repositories.tokens import TokenRepository
 from app.repositories.users import UserRepository
 
@@ -16,3 +17,7 @@ def users(request: Request) -> UserRepository:
 
 def tokens(request: Request) -> TokenRepository:
     return TokenRepository(request.app.state.pool)
+
+
+def sessions(request: Request) -> SessionRepository:
+    return SessionRepository(request.app.state.pool)

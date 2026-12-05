@@ -2,24 +2,10 @@ import re
 from datetime import timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.repositories.tokens import TokenRepository
 from app.repositories.users import UserRepository
 from app.services import registration
-
-
-@pytest.fixture
-def client(pool, database_url, monkeypatch):
-    """API client on the test database; mails are collected instead of sent."""
-    sent = []
-    monkeypatch.setenv("DATABASE_URL", database_url)
-    monkeypatch.setenv("APP_BASE_URL", "http://mfa.test")
-    monkeypatch.setattr(registration, "send_mail", lambda _settings, to, subject, body: sent.append((to, subject, body)))
-    with TestClient(app) as c:
-        c.sent = sent
-        yield c
 
 
 def _register(client, email="new@example.org", password="long-enough", repeat=None):
