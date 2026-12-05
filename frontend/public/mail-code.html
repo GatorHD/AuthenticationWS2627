@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
+      <ol class="steps" aria-label="Progress">
+        <li class="step done">1. Password</li>
+        <li class="step on" aria-current="step">2. Second factor</li>
+        <li class="step">3. Verified</li>
+      </ol>
+    </header>
+
+    <div class="columns-main-side">
+      <section>
+        <h1 class="page-title">Enter the code from your email</h1>
+        <p class="page-lede">We sent a 6-digit code to <b id="account-email"></b>.
+          It is valid for 5 minutes and works only once.</p>
+
+        <form class="form-card" id="form-code" novalidate>
+          <div class="field">
+            <label for="code">Code</label>
+            <div class="input">
+              <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+              <span class="counter" id="counter" aria-hidden="true">0/6</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-auto" type="submit">Verify</button>
+        </form>
+        <div class="alert-slot" id="verify-alert"></div>
+
+        <div class="button-row" style="margin-top: var(--gap)">
+          <button class="btn btn-secondary" type="button" id="resend">Send new code</button>
+          <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
+        </div>
+        <div class="alert-slot" id="resend-alert"></div>
+      </section>
+
+      <aside class="side-stack">
+        <div class="card blue">
+          <div class="label">Where is my code?</div>
+          <div class="h">Check your inbox</div>
+          <p>In the local setup every mail is caught by Mailpit. Open its web interface (by default on port 8025) to read the code.</p>
+        </div>
+        <div class="card green">
+          <div class="label">Good to know</div>
+          <div class="h">One code, one use</div>
+          <p>Requesting a new code makes the old one invalid, and every code expires after 5 minutes.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/mail-code.js"></script>
+</body>
+</html>

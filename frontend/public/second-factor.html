@@ -23,11 +23,26 @@
         <h1 class="page-title">Choose your second factor</h1>
         <p class="page-lede">Your password is correct. Now confirm that it is really you.</p>
         <p class="account">Account: <b id="account-email"></b></p>
-        <!-- The choice between app and mail follows in v0.6.0. -->
-        <div class="button-row">
-          <span></span>
+
+        <span class="widget-label" id="method-label">Method</span>
+        <div class="radio-group" role="radiogroup" aria-labelledby="method-label">
+          <label class="radio">
+            <input type="radio" name="method" value="app">
+            <span class="dot" aria-hidden="true"></span>
+            <span><span class="text">App</span><span class="caption" id="caption-app"></span></span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="method" value="mail">
+            <span class="dot" aria-hidden="true"></span>
+            <span><span class="text">Mail</span><span class="caption">6-digit code sent to your email, valid for 5 minutes</span></span>
+          </label>
+        </div>
+
+        <div class="button-row" style="margin-top: var(--gap)">
+          <button class="btn btn-primary btn-auto" type="button" id="continue">Continue</button>
           <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
         </div>
+        <div class="alert-slot" id="choice-alert"></div>
       </section>
 
       <aside class="card blue">
@@ -37,6 +52,7 @@
       </aside>
     </div>
   </main>
+  <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
   <script src="js/second-factor.js"></script>
 </body>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
+      <ol class="steps" aria-label="Progress">
+        <li class="step done">1. Password</li>
+        <li class="step done">2. Second factor</li>
+        <li class="step on" aria-current="step">3. Verified</li>
+      </ol>
+    </header>
+
+    <h1 class="page-title">You are logged in</h1>
+    <p class="page-lede">Welcome, <b id="account-email"></b>. Both factors were verified and your session is active.</p>
+    <!-- Tiles, login history and the authenticator app setup follow in v0.7.0 and v0.8.0. -->
+    <button class="btn btn-secondary" type="button" id="logout">Log out</button>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

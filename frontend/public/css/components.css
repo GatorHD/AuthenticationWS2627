@@ -109,6 +109,32 @@ button, input { font: inherit; color: inherit; }
 .reveal[aria-pressed="true"] .icon-show { display: none; }
 .reveal[aria-pressed="true"] .icon-hide { display: block; }
 
+.input .counter {                 /* "0/6" for fields with a maximum length */
+  align-self: flex-end;
+  margin-right: 7px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(244, 247, 251, 0.6);
+  pointer-events: none;
+}
+
+/* ---- Radio (st.radio with captions) ------------------------------------- */
+.widget-label { display: block; margin-bottom: 4px; font-size: 19px; line-height: 1.6; }
+.radio-group > .radio + .radio { margin-top: 8px; }
+.radio { display: flex; width: fit-content; gap: 8px; padding-right: 2px; border-radius: 4px; cursor: pointer; }
+.radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.radio .dot {
+  flex: none;
+  width: 16px; height: 16px; margin-top: 5px;
+  border-radius: 50%;
+  background: rgba(244, 247, 251, 0.4);
+  box-shadow: inset 0 0 0 7px var(--button-dark);     /* 1 px ring when not chosen */
+}
+.radio input:checked + .dot { background: rgb(240, 242, 246); box-shadow: inset 0 0 0 5px var(--green); }
+.radio input:focus-visible + .dot { outline: 2px solid var(--green); outline-offset: 2px; }
+.radio .text { display: block; font-size: 20px; line-height: 1.6; position: relative; top: 1px; }
+.radio .caption { display: block; font-size: 20px; line-height: 1.6; color: rgba(244, 247, 251, 0.6); position: relative; top: 1px; }
+
 /* ---- Buttons (st.button / st.form_submit_button) ------------------------- */
 .btn {
   display: inline-flex;
@@ -124,6 +150,7 @@ button, input { font: inherit; color: inherit; }
 }
 .btn-primary { width: 100%; background: var(--green); border-color: var(--green); color: var(--bg); }
 .btn-primary:hover { filter: brightness(1.07); }
+.btn-auto { width: auto; }
 .btn-secondary { background: var(--button-dark); border-color: var(--outline); color: #ffffff; }
 .btn-secondary:hover { border-color: var(--green); }
 .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -139,7 +166,7 @@ button, input { font: inherit; color: inherit; }
 .alert-success { background: rgba(61, 213, 109, 0.2); color: rgb(223, 253, 233); }
 /* Warning follows the same Streamlit scheme (yellow 70 at 20 %, text yellow 20); not measured */
 .alert-warning { background: rgba(255, 227, 18, 0.2); color: rgb(255, 255, 194); }
-.tab-panel > .alert-slot > .alert { margin-top: var(--gap); }
+.alert-slot:not(.notice) > .alert { margin-top: var(--gap); }
 .notice > .alert { margin-bottom: var(--gap); }   /* above the tabs, like st.success */
 .btn:disabled { opacity: 0.6; cursor: progress; }
 
@@ -185,14 +212,16 @@ button, input { font: inherit; color: inherit; }
 .page-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.2rem);
               line-height: 1.05; margin: 0 0 0.6rem; color: var(--ink); }
 .page-lede { color: var(--muted); font-size: 20px; margin: 0 0 1.75rem; max-width: 52ch; }
-.page-lede b, .account b { color: var(--ink); font-weight: 700; }
+.page-lede b, .account b { color: var(--ink); font-weight: 600; }
 .account { font-size: 20px; color: var(--muted); margin: 0 0 1rem; }
 
 /* Main and side column 3 : 2 with Streamlit's "large" gap */
 .columns-main-side { display: grid; grid-template-columns: minmax(0, 544fr) minmax(0, 352fr); gap: 4rem; align-items: start; }
+.side-stack > * + * { margin-top: var(--gap); }
+
 /* Two buttons side by side (st.columns(2) with the small gap) */
 .button-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-.button-row > :nth-child(2) { justify-self: start; }
+.button-row > * { justify-self: start; }   /* buttons only as wide as their text */
 
 /* ---- Small screens: Streamlit switches to 1 rem side padding ------------- */
 @media (max-width: 640px) {

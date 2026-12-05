@@ -1,12 +1,19 @@
-"""Login, step 1 (password) and logout."""
+"""Login as a state machine: password (step 1), second factor (step 2), session."""
 from datetime import timedelta
+
+from app.config import Settings
 
 from app.passwords import hash_password, verify_password
 from app.problems import Problem
+from app.repositories.logins import LoginRepository
 from app.repositories.sessions import Session, SessionRepository
 from app.repositories.users import UserRepository
+from app.services import mail_otp
 
 PENDING_VALID_FOR = timedelta(minutes=10)   # time to finish the second factor
+SESSION_VALID_FOR = timedelta(hours=8)      # an authenticated session
+NO_APP = ("No authenticator app is set up for this account yet. "
+          "Log in with Mail, then choose 'Set up authenticator app'.")
 WRONG_LOGIN = "Email or password is wrong."
 NOT_VERIFIED = ("Please confirm your email address first: open the link we sent you. "
                 "No mail? Use 'Forgot password?' to get a new link.")
@@ -36,3 +43,43 @@ def pending(sessions: SessionRepository, token: str | None) -> Session:
     if session is None or session.state != "mfa_pending":
         raise Problem(401, "No login in progress. Please log in again.")
     return session
+
+
+def authenticated(sessions: SessionRepository, token: str | None) -> Session:
+    session = sessions.get(token)
+    if session is None or session.state != "authenticated":
+        raise Problem(401, "Please log in.")
+    return session
+
+
+def send_mail_code(sessions: SessionRepository, settings: Settings, token: str | None) -> None:
+    """Send a new code; only after it went out does it replace the older one."""
+    session = pending(sessions, token)
+    code = mail_otp.new_code()
+    try:
+        mail_otp.send(settings, session.email, code)
+    except OSError as exc:
+        raise Problem(503, f"The email could not be sent ({exc.__class__.__name__}). "
+                           "Is the mail server running?") from exc
+    sessions.set_mail_code(token, mail_otp.code_hash(code), mail_otp.VALID_FOR)
+
+
+def verify_second_factor(sessions: SessionRepository, logins: LoginRepository,
+                         token: str | None, method: str, code: str) -> str:
+    """Check the second factor. Returns the token of the new authenticated session."""
+    session = pending(sessions, token)
+    if method == "mail":
+        result = mail_otp.check(session.mail_code_hash, session.mail_code_valid, code)
+        if result == "expired":
+            raise Problem(410, "The code has expired. Please request a new one.")
+        if result == "wrong":
+            raise Problem(401, "The code is wrong.")
+    elif method == "app":
+        raise Problem(400, NO_APP)   # the authenticator app follows in v0.7.0
+    else:
+        raise Problem(400, "Unknown method. Use 'mail' or 'app'.")
+    new_token = sessions.authenticate(token, method, SESSION_VALID_FOR)
+    if new_token is None:            # the code was just used by another request
+        raise Problem(401, "No login in progress. Please log in again.")
+    logins.record(session.user_id, method)
+    return new_token
