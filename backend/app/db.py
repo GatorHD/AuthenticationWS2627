@@ -58,8 +58,10 @@ def migrate(url: str) -> list[str]:
 
 def create_pool(url: str) -> ConnectionPool:
     """Connection pool; every connection is checked before use, so a restarted database
-    does not leave broken connections behind."""
-    pool = ConnectionPool(url, min_size=1, max_size=5, open=False,
+    does not leave broken connections behind. Short timeouts: when the database is gone,
+    a request fails within a few seconds (503) instead of hanging."""
+    pool = ConnectionPool(url, min_size=1, max_size=5, open=False, timeout=5,
+                          kwargs={"connect_timeout": 3},
                           check=ConnectionPool.check_connection)
     pool.open(wait=True, timeout=10)
     return pool

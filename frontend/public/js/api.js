@@ -23,7 +23,15 @@ async function apiRequest(method, path, body) {
 }
 
 const apiPost = (path, body = {}) => apiRequest("POST", path, body);
-const apiGet = (path) => apiRequest("GET", path);
+
+// GET is idempotent, so it may safely be sent twice: if the gateway could not reach a
+// backend instance (e.g. one just failed), try once more after a short pause.
+async function apiGet(path) {
+  const first = await apiRequest("GET", path);
+  if (first.status !== 0 && first.status < 502) return first;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return apiRequest("GET", path);
+}
 
 // Small note in the corner: which backend instance answered the last API call.
 // With several instances behind the gateway it changes from request to request.

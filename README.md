@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.10.0, all features of the original app, two backend instances behind the gateway with load balancing and rate limiting. Next: resilience.
+> **Status:** v0.11.0, all features of the original app, load balancing, rate limiting and resilience against failing instances and a failing database.
 
 ## Architecture
 
@@ -113,13 +113,15 @@ The fonts Source Sans Pro and Source Code Pro are licensed under the SIL Open Fo
 - Compose starts the backend only after PostgreSQL reports healthy (`pg_isready`).
 - The backend also waits on its own: it retries the database connection with exponential backoff (up to 30 attempts), so it survives a database that comes up late.
 - On startup the backend applies the numbered SQL files in `backend/migrations/` that are not applied yet (for example `002_totp_setup.sql` was applied to the running database by a plain restart). A PostgreSQL advisory lock makes sure only one backend instance migrates at a time.
-- If the database goes away at runtime, `/api/ready` answers `503`; once it is back, the connection pool reconnects without a restart.
+- If the database goes away at runtime, every request that needs it fails within about 5 seconds with `503` and the message "The database is not reachable right now" (short pool and connect timeouts) instead of hanging; `/api/ready` answers `503` as well. Once the database is back, the connection pool reconnects without a restart.
+- If one backend instance fails, nginx sends requests to the others: a connection error or timeout makes it try the next instance and leave the failed one out for 10 seconds (passive health check). A `503` from the backend itself is passed through unchanged. If no instance answers at all, nginx returns `503` in the same problem+json format.
+- The frontend sends a GET request once more after 300 ms when the gateway could not reach a backend, so the one request that is in flight at the moment an instance fails does not show an error. GET is idempotent; POST is never repeated.
+- All containers use `restart: unless-stopped` and come back after a crash or a Docker restart.
 
-Try it:
+Try both failure scenarios with one script (it stops and starts the containers itself):
 
 ```bash
-docker compose stop db && curl -i http://localhost:8080/api/ready   # 503
-docker compose start db && sleep 5 && curl -i http://localhost:8080/api/ready   # 200
+python scripts/demo_resilience.py http://localhost:8080 admin@mfa.local admin
 ```
 
 ## Tests

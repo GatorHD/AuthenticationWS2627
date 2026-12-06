@@ -2,6 +2,7 @@
 # Settings come from .env (copy .env.example); the defaults below are for local development only.
 services:
   frontend:
+    restart: unless-stopped   # comes back after a crash or a Docker restart
     build: ./frontend
     ports:
       - "${FRONTEND_PORT:-8080}:80"   # the only entry point for pages and API
@@ -9,6 +10,7 @@ services:
       - backend
 
   backend:
+    restart: unless-stopped   # comes back after a crash or a Docker restart
     build: ./backend
     # Several identical instances behind the nginx gateway. The backend keeps no state
     # of its own (sessions are in the database), so any instance can answer any request.
@@ -37,6 +39,7 @@ services:
         condition: service_started
 
   db:
+    restart: unless-stopped   # comes back after a crash or a Docker restart
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mfa}
@@ -51,6 +54,7 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   mail:
+    restart: unless-stopped   # comes back after a crash or a Docker restart
     image: axllent/mailpit:v1.21.8
     ports:
       - "${MAILPIT_PORT:-8025}:8025"  # web UI with all caught mails
