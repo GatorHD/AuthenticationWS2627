@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.8.0, complete login with mail or app, login history and admin views. Lockout and password reset follow in the next iteration.
+> **Status:** v0.9.0, all features of the original app: registration, login with mail or app, login history, admin views, lockout and password reset. Next: scaling and resilience patterns.
 
 ## Architecture
 
@@ -48,17 +48,21 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 |---|---|---|---|
 | POST | `/api/v1/users` | Register (`email`, `password`, `repeat`). The same answer for a new and a taken address; the mail goes out after the response | `202` / `400` |
 | POST | `/api/v1/users/verify` | Confirm the address with the token from the mail link (`token`); a token works once and for 24 hours | `204` / `400` |
-| POST | `/api/v1/auth/login` | Login step 1 (`email`, `password`). Starts a login in state `mfa_pending` and sets the session cookie | `200` / `401` / `403` (not confirmed) |
+| POST | `/api/v1/auth/login` | Login step 1 (`email`, `password`). Starts a login in state `mfa_pending` and sets the session cookie | `200` / `401` / `403` (not confirmed) / `423` (locked) |
 | GET | `/api/v1/auth/login` | The login in progress: account and the second factors it can use | `200` / `401` |
 | POST | `/api/v1/auth/login/mail-code` | Sends a 6-digit code by mail (valid for 5 minutes); a new code replaces the old one | `202` / `401` / `503` (mail server down) |
 | POST | `/api/v1/auth/login/verify` | Login step 2 (`method`: `mail` or `app`, `code`). Replaces the pending session with a new authenticated one (new cookie) | `200` / `401` (wrong or used) / `410` (expired) |
 | POST | `/api/v1/auth/logout` | Ends the session, whatever its state | `204` |
 | GET | `/api/v1/me` | The logged-in account: email, role, second factor of this session, number of logins | `200` / `401` |
+| POST | `/api/v1/password-resets` | Request a reset link (`email`). Same answer for every address; the link is valid for 30 minutes and works once | `202` |
+| PUT | `/api/v1/password-resets/{token}` | Set a new password (`password`, `repeat`). Only the password changes, the second factor stays | `204` / `400` |
 | GET | `/api/v1/me/logins` | The own login history, newest first | `200` / `401` |
 | GET | `/api/v1/admin/users` | All accounts (admins only) | `200` / `401` / `403` |
 | GET | `/api/v1/admin/logins` | All logins, newest first (admins only) | `200` / `401` / `403` |
 | POST | `/api/v1/me/totp` | Start setting up the authenticator app: secret, `otpauth://` address and QR code (SVG) | `201` / `401` / `409` (already active) |
 | POST | `/api/v1/me/totp/confirm` | Confirm the setup with a first code from the app (`code`) | `204` / `400` |
+
+**Lockout:** 5 failed attempts (password or code) lock the address for 15 minutes (`423`). The counter is kept per address in the database, also for unknown addresses, so it holds across tabs, sessions and backend instances, and is counted with one atomic statement. A wrong code that triggers the lock also ends the half-finished login. `LOCKOUT_ENABLED=false` switches it off, only for experiments against your own setup.
 
 TOTP is our own implementation of RFC 6238 (`backend/app/totp.py`, tested with the RFC test vectors), taken over from the original project: SHA-1, 6 digits, 30-second steps, one step of clock drift allowed. A code works only once: the last used time step is stored, and the check is a single conditional `UPDATE`, so two backend instances cannot both accept the same code. Try it with Ente Auth, 2FAS, Google or Microsoft Authenticator.
 
@@ -79,6 +83,7 @@ Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/
 - `second-factor.html`, `mail-code.html`: choice of the second factor and the mail code (only with a login in progress)
 - `app-code.html`: the code from the authenticator app
 - `account.html`, `totp-setup.html`: the logged-in page and the app setup (only after both factors)
+- `forgot.html`, `reset-password.html`: forgotten password; the reset link `?reset=` is taken out of the address bar at once
 - `docs/reference/`: screenshots of the original app, the template for the rebuild
 
 The fonts Source Sans Pro and Source Code Pro are licensed under the SIL Open Font License (`frontend/public/fonts/OFL.txt`).

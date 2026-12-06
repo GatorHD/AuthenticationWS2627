@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA Service</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="page">
+    <div class="columns-main-side">
+      <section>
+        <h1 class="page-title">Forgot your password?</h1>
+        <p class="page-lede">Enter your email address. If an account exists, we send you a link to set a new password.</p>
+
+        <form class="form-card" id="form-forgot" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="input"><input id="email" name="email" type="email" autocomplete="username"></div>
+          </div>
+          <button class="btn btn-primary btn-auto" type="submit">Send link</button>
+        </form>
+        <div class="alert-slot" id="forgot-alert"></div>
+        <div class="after-gap"><button class="btn btn-secondary" type="button" id="back">Back to login</button></div>
+      </section>
+
+      <aside class="card lilac">
+        <div class="label">Good to know</div>
+        <div class="h">Your second factor stays</div>
+        <p>A reset only changes the password. To log in afterwards you still need your email code or your authenticator app.</p>
+      </aside>
+    </div>
+  </main>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/forgot.js"></script>
+</body>
+</html>

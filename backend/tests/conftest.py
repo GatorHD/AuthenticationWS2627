@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.db import create_pool, migrate
 from app.main import app
-from app.services import mail_otp, registration
+from app.services import mail_otp, password_reset, registration
 
 TEST_DB = "mfa_test"
 TABLES = "users, sessions, tokens, attempts, logins"
@@ -48,6 +48,7 @@ def client(pool, database_url, monkeypatch):
     collect = lambda _settings, to, subject, body: sent.append((to, subject, body))  # noqa: E731
     monkeypatch.setattr(registration, "send_mail", collect)
     monkeypatch.setattr(mail_otp, "send_mail", collect)
+    monkeypatch.setattr(password_reset, "send_mail", collect)
     with TestClient(app) as c:
         c.sent = sent
         yield c

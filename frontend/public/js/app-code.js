@@ -22,8 +22,14 @@ document.getElementById("form-code").addEventListener("submit", async (event) =>
   button.disabled = true;
   const result = await apiPost("/auth/login/verify", { method: "app", code });
   button.disabled = false;
-  if (result.ok) location.assign("/account");
-  else showAlert(document.getElementById("verify-alert"), "error", result.detail);
+  if (result.ok) {
+    location.assign("/account");
+  } else if (result.status === 423) {   // locked: the login was ended, back to the start page
+    setNotice("error", result.detail);
+    location.assign("/");
+  } else {
+    showAlert(document.getElementById("verify-alert"), "error", result.detail);
+  }
 });
 
 document.getElementById("cancel").addEventListener("click", async () => {

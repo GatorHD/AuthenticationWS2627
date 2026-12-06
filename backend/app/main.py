@@ -14,6 +14,7 @@ from app import problems
 from app.api import admin as admin_api
 from app.api import auth as auth_api
 from app.api import me as me_api
+from app.api import password_resets as password_resets_api
 from app.api import users as users_api
 from app.config import Settings
 from app.db import create_pool, migrate, wait_for_db
@@ -40,7 +41,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.8.0",
+    version="0.9.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
@@ -50,6 +51,7 @@ app.include_router(users_api.router)
 app.include_router(auth_api.router)
 app.include_router(me_api.router)
 app.include_router(admin_api.router)
+app.include_router(password_resets_api.router)
 
 
 @app.get("/api/health")

@@ -14,6 +14,7 @@ class Settings:
     mail_from: str
     app_base_url: str          # used in the links sent by mail
     cookie_secure: bool        # true behind HTTPS; local http needs false
+    lockout_enabled: bool      # false only for the brute-force experiment
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -28,4 +29,5 @@ class Settings:
             mail_from=os.environ.get("MAIL_FROM", "MFA Service <no-reply@mfa.local>"),
             app_base_url=os.environ.get("APP_BASE_URL", "http://localhost:8080").rstrip("/"),
             cookie_secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
+            lockout_enabled=os.environ.get("LOCKOUT_ENABLED", "true").lower() != "false",
         )

@@ -3,9 +3,25 @@
 const REGISTERED = "Thank you. We have sent a mail to this address. "
   + "Open the link in it to confirm your account, then log in.";
 
+// Reset link (?reset=<token>): keep the token out of the address bar and the history.
+const params = new URLSearchParams(location.search);
+if (params.has("reset")) {
+  sessionStorage.setItem("resetToken", params.get("reset"));
+  location.replace("/reset-password");
+}
+
+// One-time message from another page (lockout, password changed)
+const notice = sessionStorage.getItem("notice");
+if (notice) {
+  sessionStorage.removeItem("notice");
+  const [kind, text] = JSON.parse(notice);
+  showAlert(document.getElementById("notice"), kind, text);
+}
+
+document.querySelector(".forgot").addEventListener("click", () => location.assign("/forgot"));
+
 // Confirmation link: take the token out of the address bar at once, then redeem it.
 (async () => {
-  const params = new URLSearchParams(location.search);
   const token = params.get("verify");
   if (token === null) return;
   history.replaceState(null, "", location.pathname);

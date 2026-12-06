@@ -20,6 +20,11 @@ def validate(email: str, password: str, repeat: str) -> None:
     """Same rules and messages as the original app."""
     if "@" not in email or "." not in email.split("@")[-1]:
         raise Problem(400, "Please enter a valid email address.")
+    validate_password(password, repeat)
+
+
+def validate_password(password: str, repeat: str) -> None:
+    """Password rules for registration and reset."""
     if len(password) < MIN_PASSWORD_LENGTH:
         raise Problem(400, f"The password needs at least {MIN_PASSWORD_LENGTH} characters.")
     if password != repeat:

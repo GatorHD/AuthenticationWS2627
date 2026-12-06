@@ -38,6 +38,12 @@ class UserRepository:
                 (normalize_email(email), password_hash, is_admin, verified),
             ).fetchone()
 
+    def set_password(self, user_id: int, password_hash: str) -> None:
+        """New password after a reset; also confirms the address. The second factor stays."""
+        with self._pool.connection() as con:
+            con.execute("UPDATE users SET password_hash = %s, verified = true WHERE id = %s",
+                        (password_hash, user_id))
+
     def mark_verified(self, user_id: int) -> None:
         with self._pool.connection() as con:
             con.execute("UPDATE users SET verified = true WHERE id = %s", (user_id,))

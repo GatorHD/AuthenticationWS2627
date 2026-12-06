@@ -37,9 +37,9 @@ def _login_view(session) -> dict:
 
 
 @router.post("/login")
-def login(body: Credentials, response: Response,
-          users=Depends(deps.users), sessions=Depends(deps.sessions), settings=Depends(deps.settings)) -> dict:
-    token = auth.login(users, sessions, body.email, body.password)
+def login(body: Credentials, response: Response, users=Depends(deps.users), sessions=Depends(deps.sessions),
+          attempts=Depends(deps.attempts), settings=Depends(deps.settings)) -> dict:
+    token = auth.login(users, sessions, attempts, body.email, body.password)
     _set_cookie(response, token, auth.PENDING_VALID_FOR, settings)
     return _login_view(sessions.get(token))
 
@@ -58,8 +58,9 @@ def mail_code(mfa_session: str | None = Cookie(default=None),
 
 @router.post("/login/verify")
 def verify(body: SecondFactor, response: Response, mfa_session: str | None = Cookie(default=None),
-           sessions=Depends(deps.sessions), users=Depends(deps.users), logins=Depends(deps.logins), settings=Depends(deps.settings)) -> dict:
-    token = auth.verify_second_factor(sessions, users, logins, mfa_session, body.method, body.code)
+           sessions=Depends(deps.sessions), users=Depends(deps.users), logins=Depends(deps.logins),
+           attempts=Depends(deps.attempts), settings=Depends(deps.settings)) -> dict:
+    token = auth.verify_second_factor(sessions, users, logins, attempts, mfa_session, body.method, body.code)
     _set_cookie(response, token, auth.SESSION_VALID_FOR, settings)
     return {"state": "authenticated"}
 

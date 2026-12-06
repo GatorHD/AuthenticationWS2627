@@ -42,3 +42,9 @@ function showAlert(slot, kind, text) {
   box.textContent = text;
   slot.append(box);
 }
+
+// One-time message for the start page, e.g. after a lockout or a password change
+// (like state.notice in the original).
+function setNotice(kind, text) {
+  sessionStorage.setItem("notice", JSON.stringify([kind, text]));
+}
