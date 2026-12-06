@@ -2,23 +2,24 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.9.0, all features of the original app: registration, login with mail or app, login history, admin views, lockout and password reset. Next: scaling and resilience patterns.
+> **Status:** v0.10.0, all features of the original app, two backend instances behind the gateway with load balancing and rate limiting. Next: resilience.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     B[Browser] -->|HTTP :8080| GW[frontend<br/>nginx: pages + API gateway]
-    GW -->|/api/* REST| BE[backend<br/>FastAPI]
-    BE -->|SQL| DB[(db<br/>PostgreSQL)]
-    BE -->|SMTP| MAIL[mail<br/>Mailpit]
+    GW -->|/api/* REST<br/>round robin| BE1[backend #1<br/>FastAPI]
+    GW -->|/api/* REST<br/>round robin| BE2[backend #2<br/>FastAPI]
+    BE1 & BE2 -->|SQL| DB[(db<br/>PostgreSQL)]
+    BE1 & BE2 -->|SMTP| MAIL[mail<br/>Mailpit]
     B -.->|:8025 web UI| MAIL
 ```
 
 | Container | Technology | Purpose | Host port |
 |---|---|---|---|
-| `frontend` | nginx | Serves the pages and forwards `/api/*` to the backend (single entry point) | `8080` |
-| `backend` | Python 3.12, FastAPI | REST API with the application logic | none, only reachable through `frontend` |
+| `frontend` | nginx | Serves the pages, forwards `/api/*` to the backend instances (single entry point, load balancing, rate limiting) | `8080` |
+| `backend` | Python 3.12, FastAPI | REST API with the application logic; 2 instances by default (`BACKEND_REPLICAS`) | none, only reachable through `frontend` |
 | `db` | PostgreSQL 16 | Persistent storage (volume `pgdata`) | none |
 | `mail` | Mailpit | Catches all outgoing mail and shows it in a web UI | `8025` |
 
@@ -70,6 +71,20 @@ The login is a small state machine kept in the `sessions` table (`mfa_pending` â
 
 Try the registration: create an account on the start page, open the mail in Mailpit and click the link.
 
+## Patterns: gateway, load balancing, rate limiting
+
+- **API gateway:** the browser talks only to nginx on port 8080. Pages and API share one origin, so there is no CORS and the session cookie stays `HttpOnly`. The backend has no port on the host.
+- **Stateless backend, load balancing:** all state (sessions, codes, lockout counters) is in PostgreSQL, so any instance can answer any request. nginx distributes requests round robin over all instances; it resolves the service name `backend` through Docker's DNS every 5 seconds, so scaling needs no restart. Every API answer carries the header `X-Instance` (shown small in the bottom right corner of the pages).
+- **Rate limiting:** nginx lets 5 requests per second per client address through to `/api/v1/auth/` (bursts of 10) and answers the rest with `429`, in the same problem+json format as the backend.
+
+Try it:
+
+```bash
+python scripts/demo_load_balancing.py http://localhost:8080 admin@mfa.local admin
+python scripts/demo_rate_limit.py http://localhost:8080
+docker compose up -d --scale backend=3 --no-recreate     # a third instance joins without restarting nginx
+```
+
 ## Frontend
 
 Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/public/`).
@@ -78,7 +93,7 @@ Plain HTML, CSS and JavaScript without a build step, served by nginx (`frontend/
 - `css/components.css`: tabs, form card, inputs with password reveal, buttons, cards, chips
 - `css/landing.css`: layout of the start page
 - `js/ui.js`: tab switching (also with the arrow keys), password reveal, alerts
-- `js/api.js`: small client for the REST API, reads problem+json errors
+- `js/api.js`: small client for the REST API, reads problem+json errors, shows which instance answered
 - `js/landing.js`: login step 1, registration and the confirmation link (`?verify=`)
 - `second-factor.html`, `mail-code.html`: choice of the second factor and the mail code (only with a login in progress)
 - `app-code.html`: the code from the authenticator app

@@ -3,6 +3,7 @@
 All routes live under /api, because the nginx gateway forwards /api/* unchanged.
 """
 import logging
+import socket
 from contextlib import asynccontextmanager
 
 import psycopg
@@ -41,12 +42,24 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.9.0",
+    version="0.10.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )
 problems.install(app)
+
+# Which backend instance answered: the container's hostname. With several instances
+# behind the nginx gateway this shows the load balancing at work.
+INSTANCE = socket.gethostname()
+
+
+@app.middleware("http")
+async def instance_header(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Instance"] = INSTANCE
+    return response
+
 app.include_router(users_api.router)
 app.include_router(auth_api.router)
 app.include_router(me_api.router)
@@ -57,7 +70,7 @@ app.include_router(password_resets_api.router)
 @app.get("/api/health")
 def health() -> dict:
     """Liveness: the process is up and answers requests."""
-    return {"status": "ok"}
+    return {"status": "ok", "instance": INSTANCE}
 
 
 @app.get("/api/ready")

@@ -15,6 +15,7 @@ async function apiRequest(method, path, body) {
   } catch {
     return { ok: false, status: 0, detail: UNREACHABLE };
   }
+  showInstance(response.headers.get("X-Instance"));
   const isJson = (response.headers.get("content-type") || "").includes("json");
   const data = isJson ? await response.json().catch(() => ({})) : {};
   const detail = data.detail || (response.ok ? "" : UNREACHABLE);
@@ -23,3 +24,18 @@ async function apiRequest(method, path, body) {
 
 const apiPost = (path, body = {}) => apiRequest("POST", path, body);
 const apiGet = (path) => apiRequest("GET", path);
+
+// Small note in the corner: which backend instance answered the last API call.
+// With several instances behind the gateway it changes from request to request.
+function showInstance(instance) {
+  if (!instance) return;
+  let badge = document.getElementById("instance");
+  if (!badge) {
+    badge = document.createElement("div");
+    badge.id = "instance";
+    badge.className = "instance-badge";
+    badge.setAttribute("aria-hidden", "true");
+    document.body.append(badge);
+  }
+  badge.textContent = `backend ${instance.slice(0, 12)}`;
+}

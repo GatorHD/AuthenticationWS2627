@@ -10,6 +10,10 @@ services:
 
   backend:
     build: ./backend
+    # Several identical instances behind the nginx gateway. The backend keeps no state
+    # of its own (sessions are in the database), so any instance can answer any request.
+    deploy:
+      replicas: ${BACKEND_REPLICAS:-2}
     # no ports: reachable only through the frontend gateway
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-mfa}:${POSTGRES_PASSWORD:-mfa-dev-password}@db:5432/${POSTGRES_DB:-mfa}

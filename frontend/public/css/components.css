@@ -270,6 +270,10 @@ button, input { font: inherit; color: inherit; }
 .caption { font-size: 20px; color: rgba(244, 247, 251, 0.6); margin: 0; }
 .qr { display: block; width: 240px; height: 240px; }
 
+/* ---- Which backend instance answered (load balancing demo) --------------- */
+.instance-badge { position: fixed; right: 12px; bottom: 8px; font-family: var(--mono); font-size: 12px;
+                  color: rgba(244, 247, 251, 0.45); pointer-events: none; }
+
 /* ---- Small screens: Streamlit switches to 1 rem side padding ------------- */
 @media (max-width: 640px) {
   .page { padding: calc(1.5rem + var(--gap)) 1rem 3rem; }
