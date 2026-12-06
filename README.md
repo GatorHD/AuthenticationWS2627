@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.7.0, second factor by mail or by authenticator app (TOTP, RFC 6238). Login history and admin views follow in the next iteration.
+> **Status:** v0.8.0, complete login with mail or app, login history and admin views. Lockout and password reset follow in the next iteration.
 
 ## Architecture
 
@@ -54,6 +54,9 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 | POST | `/api/v1/auth/login/verify` | Login step 2 (`method`: `mail` or `app`, `code`). Replaces the pending session with a new authenticated one (new cookie) | `200` / `401` (wrong or used) / `410` (expired) |
 | POST | `/api/v1/auth/logout` | Ends the session, whatever its state | `204` |
 | GET | `/api/v1/me` | The logged-in account: email, role, second factor of this session, number of logins | `200` / `401` |
+| GET | `/api/v1/me/logins` | The own login history, newest first | `200` / `401` |
+| GET | `/api/v1/admin/users` | All accounts (admins only) | `200` / `401` / `403` |
+| GET | `/api/v1/admin/logins` | All logins, newest first (admins only) | `200` / `401` / `403` |
 | POST | `/api/v1/me/totp` | Start setting up the authenticator app: secret, `otpauth://` address and QR code (SVG) | `201` / `401` / `409` (already active) |
 | POST | `/api/v1/me/totp/confirm` | Confirm the setup with a first code from the app (`code`) | `204` / `400` |
 

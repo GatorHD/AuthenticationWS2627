@@ -3,6 +3,7 @@ from fastapi import APIRouter, Cookie, Depends, Response, status
 from pydantic import BaseModel
 
 from app.api import deps
+from app.api.views import login_rows
 from app.services import auth
 
 router = APIRouter(prefix="/api/v1/me", tags=["me"])
@@ -19,6 +20,14 @@ def me(mfa_session: str | None = Cookie(default=None),
         "has_app": session.has_app,
         "login_count": logins.count(session.user_id),
     }
+
+
+@router.get("/logins")
+def my_logins(mfa_session: str | None = Cookie(default=None),
+              sessions=Depends(deps.sessions), logins=Depends(deps.logins)) -> list[dict]:
+    """The own login history, newest first."""
+    session = auth.authenticated(sessions, mfa_session)
+    return login_rows(logins.history(session.user_id))
 
 
 class Code(BaseModel):

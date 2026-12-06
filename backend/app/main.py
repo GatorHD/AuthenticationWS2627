@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
 from app import problems
+from app.api import admin as admin_api
 from app.api import auth as auth_api
 from app.api import me as me_api
 from app.api import users as users_api
@@ -39,7 +40,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.7.0",
+    version="0.8.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
@@ -48,6 +49,7 @@ problems.install(app)
 app.include_router(users_api.router)
 app.include_router(auth_api.router)
 app.include_router(me_api.router)
+app.include_router(admin_api.router)
 
 
 @app.get("/api/health")

@@ -238,6 +238,16 @@ button, input { font: inherit; color: inherit; }
 .after-gap { margin-top: var(--gap); }
 .text b { font-weight: 600; }
 
+/* ---- Table (st.table): grid lines, dimmed header and index column -------- */
+.table-wrap { overflow-x: auto; margin-bottom: var(--gap); }
+.data-table { width: 100%; border-collapse: collapse; border: 1px solid rgba(244, 247, 251, 0.1);
+              font-size: 19px; line-height: 1.5; }
+.data-table th, .data-table td { padding: 4px 6px; text-align: left; font-weight: 400;
+                                 border-right: 1px solid rgba(244, 247, 251, 0.1);
+                                 border-bottom: 1px solid rgba(244, 247, 251, 0.1); }
+.data-table th, .data-table .index { color: rgba(244, 247, 251, 0.6); }
+.tables > .subheader { margin-top: var(--gap); }
+
 /* ---- Expander (st.expander) with a code block (st.code) ------------------- */
 .expander { border: 1px solid rgba(244, 247, 251, 0.2); border-radius: var(--radius-control); }
 .expander summary {
@@ -266,6 +276,7 @@ button, input { font: inherit; color: inherit; }
   .columns-main-side { grid-template-columns: minmax(0, 1fr); }
   .button-row { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+  .subheader { font-size: 1.4406rem; }   /* Streamlit shrinks h3 to 23 px on phones */
 }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

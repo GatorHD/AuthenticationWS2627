@@ -1,4 +1,6 @@
 """Repository for the history of successful logins (both factors)."""
+from datetime import datetime
+
 from psycopg_pool import ConnectionPool
 
 
@@ -13,3 +15,13 @@ class LoginRepository:
     def count(self, user_id: int) -> int:
         with self._pool.connection() as con:
             return con.execute("SELECT count(*) FROM logins WHERE user_id = %s", (user_id,)).fetchone()[0]
+
+    def history(self, user_id: int | None = None) -> list[tuple[str, str, datetime]]:
+        """(email, method, time), newest first. All logins if user_id is None."""
+        sql = "SELECT u.email, l.method, l.logged_in_at FROM logins l JOIN users u ON u.id = l.user_id"
+        args: tuple = ()
+        if user_id is not None:
+            sql += " WHERE l.user_id = %s"
+            args = (user_id,)
+        with self._pool.connection() as con:
+            return con.execute(sql + " ORDER BY l.id DESC", args).fetchall()

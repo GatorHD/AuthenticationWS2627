@@ -53,6 +53,13 @@ def authenticated(sessions: SessionRepository, token: str | None) -> Session:
     return session
 
 
+def admin(sessions: SessionRepository, token: str | None) -> Session:
+    session = authenticated(sessions, token)
+    if not session.is_admin:
+        raise Problem(403, "This page is for admins only.")
+    return session
+
+
 def send_mail_code(sessions: SessionRepository, settings: Settings, token: str | None) -> None:
     """Send a new code; only after it went out does it replace the older one."""
     session = pending(sessions, token)

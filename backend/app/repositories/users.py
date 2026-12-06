@@ -71,6 +71,11 @@ class UserRepository:
             cur = con.cursor(row_factory=class_row(User))
             return cur.execute(f"SELECT {_COLUMNS} FROM users WHERE id = %s", (user_id,)).fetchone()
 
+    def list_all(self) -> list[tuple[str, bool, datetime]]:
+        """(email, is_admin, created_at), oldest account first."""
+        with self._pool.connection() as con:
+            return con.execute("SELECT email, is_admin, created_at FROM users ORDER BY created_at, id").fetchall()
+
     def get_by_email(self, email: str) -> User | None:
         with self._pool.connection() as con:
             cur = con.cursor(row_factory=class_row(User))
