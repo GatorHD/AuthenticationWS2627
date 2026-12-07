@@ -11,13 +11,18 @@ import signal
 import time
 
 import redis
+from prometheus_client import Counter, start_http_server
 
 from app.config import Settings
 from app.mail_queue import MailQueue
 from app.mailer import smtp_send
+from app.observability import MAIL_QUEUE as QUEUE
+from app.observability import setup_logging
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("mail-worker")
+
+METRICS_PORT = 9100   # Prometheus reads http://mail-worker:9100/metrics
+MAILS = Counter("mfa_mails_total", "Mails handled by the worker", ["result"])   # sent, retry, dead
 
 MAX_ATTEMPTS = 10
 
@@ -38,20 +43,25 @@ def process_one(queue: MailQueue, send, timeout: float = 5) -> str | None:
     except OSError as exc:
         if mail.attempts + 1 >= MAX_ATTEMPTS:
             queue.give_up(raw, mail)
+            MAILS.labels("dead").inc()
             log.error("Gave up on a mail to %s after %d attempts (%s)", mail.to, MAX_ATTEMPTS, exc.__class__.__name__)
             return "dead"
         delay = backoff(mail.attempts + 1)
         queue.retry_later(raw, mail, delay)
+        MAILS.labels("retry").inc()
         # The subject is not logged: it may contain a login code.
         log.warning("Mail to %s failed (%s), attempt %d, next try in %.0fs",
                     mail.to, exc.__class__.__name__, mail.attempts, delay)
         return "retry"
     queue.done(raw)
+    MAILS.labels("sent").inc()
     log.info("Sent a mail to %s%s", mail.to, f" after {mail.attempts} failed attempts" if mail.attempts else "")
     return "sent"
 
 
 def main() -> None:
+    setup_logging()
+    start_http_server(METRICS_PORT)
     settings = Settings.from_env()
     client = redis.Redis.from_url(settings.redis_url, decode_responses=True, socket_connect_timeout=2)
     queue = MailQueue(client)
@@ -72,6 +82,8 @@ def main() -> None:
             log.info("Waiting for mails")
             while running:
                 queue.requeue_due()
+                for state, size in queue.sizes().items():
+                    QUEUE.labels(state).set(size)
                 process_one(queue, send, timeout=2)
         except redis.RedisError as exc:   # Redis down: wait and connect again
             log.warning("Redis not reachable (%s), retrying in 3s", exc.__class__.__name__)

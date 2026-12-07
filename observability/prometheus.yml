@@ -1,0 +1,20 @@
+# Prometheus finds the backend instances itself through Docker's DNS: the service name
+# "backend" resolves to one address per instance, so scaling needs no config change.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: backend
+    metrics_path: /api/metrics
+    dns_sd_configs:
+      - names: [backend]
+        type: A
+        port: 8000
+        refresh_interval: 5s
+
+  - job_name: mail-worker
+    dns_sd_configs:
+      - names: [mail-worker]
+        type: A
+        port: 9100
+        refresh_interval: 5s

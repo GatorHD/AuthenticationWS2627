@@ -5,6 +5,7 @@ psycopg-pool==3.2.4
 argon2-cffi==23.1.0
 qrcode==8.0
 redis==5.2.1
+prometheus-client==0.21.1
 # Tests (run inside the container: docker compose run --rm backend pytest)
 pytest==8.3.4
 httpx==0.28.1

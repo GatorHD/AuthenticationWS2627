@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.12.0, all features of the original app, load balancing, rate limiting, resilience, and asynchronous mail through a Redis queue.
+> **Status:** v0.13.0, all features of the original app, load balancing, rate limiting, resilience, asynchronous mail through a Redis queue, and observability (request IDs, JSON logs, Prometheus, Grafana).
 
 ## Architecture
 
@@ -25,6 +25,7 @@ flowchart LR
 | `db` | PostgreSQL 16 | Persistent storage (volume `pgdata`) | none |
 | `redis` | Redis 7.4 | Queue for outgoing mails, append-only file (volume `redisdata`) | none |
 | `mail-worker` | same image as `backend` | Takes mails from the queue and delivers them over SMTP, with retries | none |
+| `prometheus`, `grafana` | Prometheus 2.55, Grafana 11.3 | Optional (profile `observability`): metrics and dashboard | `9090`, `3000` |
 | `mail` | Mailpit | Catches all outgoing mail and shows it in a web UI | `8025` |
 
 ## Getting started
@@ -103,6 +104,22 @@ Try it (stops and starts Mailpit itself):
 ```bash
 python scripts/demo_async_mail.py http://localhost:8080 http://localhost:8025 admin@mfa.local admin
 ```
+
+## Observability
+
+- **Request ID across services:** nginx gives every request an ID and sends it to the backend as `X-Request-ID`; the backend writes it into its log lines and returns it in the response. The same ID appears in the gateway's access log and in the log of the backend instance that handled the request.
+- **Structured logs:** gateway, backend and mail-worker log one JSON object per line (`docker compose logs backend`), e.g. `{"level": "INFO", "instance": "db8a1876146b", "request_id": "de885a3f…", "message": "request", "method": "GET", "route": "/api/health", "status": 200, "ms": 0.7}`. Login codes and tokens are never logged.
+- **Metrics:** every backend instance serves `/api/metrics` and the mail-worker serves `:9100/metrics` in the Prometheus format: requests and answer times per route, completed logins per second factor, failed login steps, lockouts, mails sent / retried / dead, and the size of the mail queue. The gateway blocks `/api/metrics`; Prometheus reads it directly over the internal network. Routes are recorded as templates (`/api/v1/password-resets/{token}`), so no token ends up in a metric.
+- **Prometheus and Grafana** (optional profile): Prometheus finds the backend instances itself through Docker's DNS, so a scaled-up instance shows up without a config change. Grafana comes with the dashboard "MFA Service".
+
+```bash
+docker compose --profile observability up -d
+```
+
+- Grafana: http://localhost:3000 (dashboard visible without login; admin password `GRAFANA_ADMIN_PASSWORD`)
+- Prometheus: http://localhost:9090 (Status → Targets shows every backend instance)
+
+![Grafana dashboard](docs/observability-dashboard.png)
 
 ## Frontend
 

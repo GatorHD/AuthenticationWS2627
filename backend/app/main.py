@@ -3,16 +3,18 @@
 All routes live under /api, because the nginx gateway forwards /api/* unchanged.
 """
 import logging
-import socket
+import time
+import uuid
 from contextlib import asynccontextmanager
 
 import psycopg
 import redis
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from psycopg_pool import PoolTimeout
 
-from app import problems
+from app import observability, problems
 from app.api import admin as admin_api
 from app.api import auth as auth_api
 from app.api import me as me_api
@@ -24,7 +26,7 @@ from app.mailer import _queue
 from app.repositories.users import UserRepository
 from app.services.accounts import ensure_admin
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+observability.setup_logging()
 log = logging.getLogger(__name__)
 
 
@@ -44,7 +46,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.12.0",
+    version="0.13.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
@@ -53,14 +55,45 @@ problems.install(app)
 
 # Which backend instance answered: the container's hostname. With several instances
 # behind the nginx gateway this shows the load balancing at work.
-INSTANCE = socket.gethostname()
+INSTANCE = observability.INSTANCE
 
 
 @app.middleware("http")
-async def instance_header(request: Request, call_next):
-    response = await call_next(request)
+async def observe(request: Request, call_next):
+    """Request ID, X-Instance header, one structured log line and metrics per request."""
+    rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+    token = observability.request_id.set(rid)
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    finally:
+        observability.request_id.reset(token)
+    seconds = time.perf_counter() - start
+    # The route template (e.g. /api/v1/password-resets/{token}), never the raw path:
+    # tokens must not end up in metrics, and the number of label values stays small.
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    if route != "/api/metrics":
+        observability.HTTP_REQUESTS.labels(request.method, route, response.status_code).inc()
+        observability.HTTP_LATENCY.labels(route).observe(seconds)
+        observability.request_id.set(rid)
+        log.info("request", extra={"fields": {"method": request.method, "route": route,
+                                              "status": response.status_code, "ms": round(seconds * 1000, 1)}})
+        observability.request_id.set("-")
     response.headers["X-Instance"] = INSTANCE
+    response.headers["X-Request-ID"] = rid
     return response
+
+
+@app.get("/api/metrics", include_in_schema=False)
+def metrics(request: Request) -> Response:
+    """Prometheus metrics of this instance. Blocked at the gateway: only Prometheus reads
+    it, directly over the internal network."""
+    try:
+        for state, size in _queue(request.app.state.settings.redis_url).sizes().items():
+            observability.MAIL_QUEUE.labels(state).set(size)
+    except redis.RedisError:
+        pass
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 app.include_router(users_api.router)
 app.include_router(auth_api.router)

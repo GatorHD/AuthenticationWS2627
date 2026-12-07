@@ -3,6 +3,7 @@ import math
 from datetime import timedelta
 
 from app import totp
+from app.observability import LOCKOUTS, LOGIN_FAILURES, LOGINS
 from app.config import Settings
 from app.passwords import hash_password, verify_password
 from app.problems import Problem
@@ -47,7 +48,9 @@ def login(users: UserRepository, sessions: SessionRepository, attempts: AttemptR
     user = users.get_by_email(email)
     password_ok = verify_password(user.password_hash if user else _DUMMY_HASH, password)
     if user is None or not password_ok:
+        LOGIN_FAILURES.labels("password").inc()
         if attempts.record_failure(email):        # counted for unknown addresses too
+            LOCKOUTS.inc()
             raise _locked(attempts, email)
         raise Problem(401, WRONG_LOGIN)           # same text for unknown email and wrong password
     if not user.verified:
@@ -97,7 +100,9 @@ def verify_second_factor(sessions: SessionRepository, users: UserRepository, log
     session = pending(sessions, token)
 
     def failed(message: str) -> Problem:
+        LOGIN_FAILURES.labels("code").inc()
         if attempts.record_failure(session.email):
+            LOCKOUTS.inc()
             sessions.delete(token)
             return _locked(attempts, session.email)
         return Problem(401, message)
@@ -125,6 +130,7 @@ def verify_second_factor(sessions: SessionRepository, users: UserRepository, log
         raise Problem(401, "No login in progress. Please log in again.")
     attempts.clear(session.email)
     logins.record(session.user_id, method)
+    LOGINS.labels(method).inc()
     return new_token
 
 
