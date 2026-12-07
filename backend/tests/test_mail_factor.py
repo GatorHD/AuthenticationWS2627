@@ -85,13 +85,13 @@ def test_only_the_code_hash_is_stored(pending, pool):
     assert stored == mail_otp.code_hash(code) and code not in stored
 
 
-def test_mail_server_down_is_a_503(pending, monkeypatch):
+def test_mail_queue_down_is_a_503(pending, monkeypatch):
     def refuse(*_args):
         raise ConnectionRefusedError()
     monkeypatch.setattr(mail_otp, "send_mail", refuse)
     response = pending.post("/api/v1/auth/login/mail-code")
     assert response.status_code == 503
-    assert "Is the mail server running?" in response.json()["detail"]
+    assert "mail service is not reachable" in response.json()["detail"]
 
 
 def test_app_without_setup_is_refused(pending):

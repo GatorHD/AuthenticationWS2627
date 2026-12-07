@@ -15,6 +15,7 @@ class Settings:
     app_base_url: str          # used in the links sent by mail
     cookie_secure: bool        # true behind HTTPS; local http needs false
     lockout_enabled: bool      # false only for the brute-force experiment
+    redis_url: str             # mail queue
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -30,4 +31,5 @@ class Settings:
             app_base_url=os.environ.get("APP_BASE_URL", "http://localhost:8080").rstrip("/"),
             cookie_secure=os.environ.get("COOKIE_SECURE", "false").lower() == "true",
             lockout_enabled=os.environ.get("LOCKOUT_ENABLED", "true").lower() != "false",
+            redis_url=os.environ.get("REDIS_URL", "redis://localhost:6379/0"),
         )

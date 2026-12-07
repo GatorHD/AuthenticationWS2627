@@ -77,14 +77,13 @@ def admin(sessions: SessionRepository, token: str | None) -> Session:
 
 
 def send_mail_code(sessions: SessionRepository, settings: Settings, token: str | None) -> None:
-    """Send a new code; only after it went out does it replace the older one."""
+    """Queue a new code for the mail-worker; only then does it replace the older one."""
     session = pending(sessions, token)
     code = mail_otp.new_code()
     try:
         mail_otp.send(settings, session.email, code)
-    except OSError as exc:
-        raise Problem(503, f"The email could not be sent ({exc.__class__.__name__}). "
-                           "Is the mail server running?") from exc
+    except OSError as exc:            # the mail queue (Redis) is down
+        raise Problem(503, "The mail service is not reachable right now. Please try again in a moment.") from exc
     sessions.set_mail_code(token, mail_otp.code_hash(code), mail_otp.VALID_FOR)
 
 

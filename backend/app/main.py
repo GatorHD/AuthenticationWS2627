@@ -7,6 +7,7 @@ import socket
 from contextlib import asynccontextmanager
 
 import psycopg
+import redis
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
@@ -19,6 +20,7 @@ from app.api import password_resets as password_resets_api
 from app.api import users as users_api
 from app.config import Settings
 from app.db import create_pool, migrate, wait_for_db
+from app.mailer import _queue
 from app.repositories.users import UserRepository
 from app.services.accounts import ensure_admin
 
@@ -42,7 +44,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MFA Service API",
-    version="0.11.0",
+    version="0.12.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
@@ -75,10 +77,17 @@ def health() -> dict:
 
 @app.get("/api/ready")
 def ready(request: Request) -> JSONResponse:
-    """Readiness: the database answers. 503 while it does not."""
+    """Readiness: the database answers (503 while it does not). The mail queue is only
+    reported: without it the login still works, mails just wait."""
+    try:
+        _queue(request.app.state.settings.redis_url).redis.ping()
+        mail_queue = "ok"
+    except redis.RedisError:
+        mail_queue = "unreachable"
     try:
         with request.app.state.pool.connection(timeout=2) as con:
             con.execute("SELECT 1")
     except (psycopg.OperationalError, PoolTimeout):
-        return JSONResponse({"status": "not ready", "database": "unreachable"}, status_code=503)
-    return JSONResponse({"status": "ready", "database": "ok"})
+        return JSONResponse({"status": "not ready", "database": "unreachable", "mail_queue": mail_queue},
+                            status_code=503)
+    return JSONResponse({"status": "ready", "database": "ok", "mail_queue": mail_queue})

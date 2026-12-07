@@ -21,11 +21,10 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-mfa}:${POSTGRES_PASSWORD:-mfa-dev-password}@db:5432/${POSTGRES_DB:-mfa}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@mfa.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
-      SMTP_HOST: mail
       LOCKOUT_ENABLED: ${LOCKOUT_ENABLED:-true}
-      SMTP_PORT: "1025"
       # Address in the links sent by mail: must be the address the browser uses
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:${FRONTEND_PORT:-8080}}
+      REDIS_URL: redis://redis:6379/0
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready', timeout=2)"]
       interval: 10s
@@ -35,8 +34,37 @@ services:
     depends_on:
       db:
         condition: service_healthy   # start only once PostgreSQL accepts connections
+      redis:
+        condition: service_healthy
+
+  # Consumer of the mail queue: takes mails from Redis and delivers them to Mailpit.
+  # Same image as the backend, different command.
+  mail-worker:
+    restart: unless-stopped
+    build: ./backend
+    command: ["python", "-m", "app.mail_worker"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+    depends_on:
+      redis:
+        condition: service_healthy
       mail:
         condition: service_started
+
+  # Message queue for mails (OSS tool). Append-only file: queued mails survive a restart.
+  redis:
+    restart: unless-stopped
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redisdata:/data
 
   db:
     restart: unless-stopped   # comes back after a crash or a Docker restart
@@ -61,3 +89,4 @@ services:
 
 volumes:
   pgdata:
+  redisdata:

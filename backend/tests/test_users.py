@@ -39,4 +39,4 @@ def test_ready_reports_the_database(pool, database_url, monkeypatch):
     with TestClient(app) as client:  # runs the startup: wait, migrate, pool, admin
         response = client.get("/api/ready")
     assert response.status_code == 200
-    assert response.json() == {"status": "ready", "database": "ok"}
+    assert response.json() == {"status": "ready", "database": "ok", "mail_queue": "ok"}

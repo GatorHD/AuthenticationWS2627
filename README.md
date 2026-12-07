@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.11.0, all features of the original app, load balancing, rate limiting and resilience against failing instances and a failing database.
+> **Status:** v0.12.0, all features of the original app, load balancing, rate limiting, resilience, and asynchronous mail through a Redis queue.
 
 ## Architecture
 
@@ -12,7 +12,9 @@ flowchart LR
     GW -->|/api/* REST<br/>round robin| BE1[backend #1<br/>FastAPI]
     GW -->|/api/* REST<br/>round robin| BE2[backend #2<br/>FastAPI]
     BE1 & BE2 -->|SQL| DB[(db<br/>PostgreSQL)]
-    BE1 & BE2 -->|SMTP| MAIL[mail<br/>Mailpit]
+    BE1 & BE2 -->|LPUSH mail| Q[(redis<br/>mail queue)]
+    Q -->|BLMOVE| W[mail-worker]
+    W -->|SMTP| MAIL[mail<br/>Mailpit]
     B -.->|:8025 web UI| MAIL
 ```
 
@@ -21,6 +23,8 @@ flowchart LR
 | `frontend` | nginx | Serves the pages, forwards `/api/*` to the backend instances (single entry point, load balancing, rate limiting) | `8080` |
 | `backend` | Python 3.12, FastAPI | REST API with the application logic; 2 instances by default (`BACKEND_REPLICAS`) | none, only reachable through `frontend` |
 | `db` | PostgreSQL 16 | Persistent storage (volume `pgdata`) | none |
+| `redis` | Redis 7.4 | Queue for outgoing mails, append-only file (volume `redisdata`) | none |
+| `mail-worker` | same image as `backend` | Takes mails from the queue and delivers them over SMTP, with retries | none |
 | `mail` | Mailpit | Catches all outgoing mail and shows it in a web UI | `8025` |
 
 ## Getting started
@@ -83,6 +87,21 @@ Try it:
 python scripts/demo_load_balancing.py http://localhost:8080 admin@mfa.local admin
 python scripts/demo_rate_limit.py http://localhost:8080
 docker compose up -d --scale backend=3 --no-recreate     # a third instance joins without restarting nginx
+```
+
+## Pattern: asynchronous mail (producer / consumer)
+
+The backend does not send mail itself. It pushes each mail (login code, confirmation and reset links) into a Redis list and answers at once; the `mail-worker` container takes mails from there and delivers them to the mail server.
+
+- **Decoupled:** a slow or failing mail server never slows down or breaks a request. Requesting a login code takes about 20 ms even while Mailpit is down.
+- **Retries with backoff:** a mail that cannot be delivered is tried again after 2, 4, 8 ... seconds (at most 60). After 10 attempts it moves to a dead list (`mail:dead`) for inspection.
+- **No mail lost:** taking a mail moves it atomically from `mail:queue` to `mail:processing` (`BLMOVE`). If the worker crashes while sending, the mail goes back to the queue at the next start (at-least-once delivery). Redis writes an append-only file, so queued mails survive a restart.
+- If Redis itself is down, requesting a login code answers `503` ("The mail service is not reachable"); `/api/ready` reports `mail_queue: unreachable` but stays ready, because everything else still works.
+
+Try it (stops and starts Mailpit itself):
+
+```bash
+python scripts/demo_async_mail.py http://localhost:8080 http://localhost:8025 admin@mfa.local admin
 ```
 
 ## Frontend
