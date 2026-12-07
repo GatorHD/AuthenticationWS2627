@@ -83,3 +83,22 @@ def test_send_mail_reports_a_missing_queue_as_os_error():
     with pytest.raises(MailQueueDown):
         send_mail(settings, "a@example.org", "Hello", "Body")
     assert issubclass(MailQueueDown, OSError)
+
+
+def test_smtp_send_reaches_mailpit():
+    """The worker's delivery path, against the real Mailpit container."""
+    import json
+    import socket
+    import urllib.request
+
+    from app.mailer import smtp_send
+    try:
+        socket.gethostbyname("mail")
+    except OSError:
+        pytest.skip("Mailpit (host 'mail') not reachable: run the tests with docker compose")
+    to = f"smtp-test-{uuid.uuid4().hex[:8]}@example.org"
+    settings = Settings(**{**Settings.from_env().__dict__, "smtp_host": "mail", "smtp_port": 1025})
+    smtp_send(settings, to, "SMTP test", "Hello from the test")
+    with urllib.request.urlopen("http://mail:8025/api/v1/messages?limit=20", timeout=5) as resp:
+        subjects = [m["Subject"] for m in json.load(resp)["messages"] if m["To"][0]["Address"] == to]
+    assert subjects == ["SMTP test"]

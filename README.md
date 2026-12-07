@@ -2,7 +2,7 @@
 
 Multi-factor authentication as a distributed system: project for the course Distributed Systems, HFT Stuttgart, winter semester 2026/27.
 
-> **Status:** v0.13.0, all features of the original app, load balancing, rate limiting, resilience, asynchronous mail through a Redis queue, and observability (request IDs, JSON logs, Prometheus, Grafana).
+> **Status:** v0.14.0, all features of the original app, load balancing, rate limiting, resilience, asynchronous mail, observability, and automated tests (84 backend tests, 95 % coverage, end-to-end smoke test, CI on GitHub).
 
 ## Architecture
 
@@ -162,8 +162,18 @@ python scripts/demo_resilience.py http://localhost:8080 admin@mfa.local admin
 
 ## Tests
 
-The tests run in the backend container against their own database `mfa_test`, which is created and removed for each run.
+**Backend tests** run in the backend container against their own database `mfa_test` (created and removed for each run) and the real Redis and Mailpit containers, on keys of their own:
 
 ```bash
-docker compose run --rm backend pytest
+docker compose run --rm backend pytest --cov=app
 ```
+
+84 tests, 95 % line coverage. They cover registration, both second factors (including the RFC 6238 test vectors), sessions, lockout, password reset, roles, the mail queue and worker, the error format and observability.
+
+**Smoke test** against the running system, through the gateway like a browser; it reads codes and links from Mailpit's API (29 checks: registration and confirmation, login with mail code, app setup and app login, history, password reset, lockout, rate limit, roles, load balancing):
+
+```bash
+python scripts/smoke_test.py http://localhost:8080 http://localhost:8025
+```
+
+**CI:** GitHub Actions (`.github/workflows/ci.yml`) builds all containers on every push, runs the backend tests and then the smoke test.
