@@ -4,7 +4,7 @@ Multi-factor authentication as a distributed system. A login with a password and
 
 Project for the course **Distributed Systems**, HFT Stuttgart, winter semester 2026/27 (PVL lab). Team of two students.
 
-> **Version 1.2.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 84 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
+> **Version 1.3.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 85 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
 
 ![Start page](docs/screenshots/1-start-page.png)
 
@@ -231,8 +231,8 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 | POST | `/api/v1/me/totp/confirm` | Confirm the setup with a first code (`code`) | `204` / `400` |
 | POST | `/api/v1/password-resets` | Request a reset link (`email`), same answer for every address; 30 minutes, once | `202` |
 | PUT | `/api/v1/password-resets/{token}` | Set a new password (`password`, `repeat`); the second factor stays | `204` / `400` |
-| GET | `/api/v1/admin/users` | All accounts with creation time and last login (admins only) | `200` / `401` / `403` |
-| GET | `/api/v1/admin/logins` | All logins (admins only) | `200` / `401` / `403` |
+| GET | `/api/v1/admin/users` | All accounts with creation time and last login, without test accounts (admins only) | `200` / `401` / `403` |
+| GET | `/api/v1/admin/logins` | All logins, without test accounts (admins only) | `200` / `401` / `403` |
 | GET | `/api/health`, `/api/ready` | Liveness, readiness | `200` / `503` |
 
 **Security rules taken over from the original project:** passwords only as Argon2id hashes; codes, tokens and session IDs only as SHA-256 hashes; codes compared in constant time; the same answer whether an address exists or not; 5 failed attempts (password or code) lock the address for 15 minutes; a password reset never switches off the second factor. TOTP is our own implementation of RFC 6238 ([`backend/app/totp.py`](backend/app/totp.py)), tested with the RFC test vectors.
@@ -240,12 +240,12 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 ## Tests and CI
 
 ```bash
-docker compose run --rm backend pytest --cov=app          # 84 backend tests, 95 % coverage
+docker compose run --rm backend pytest --cov=app          # 85 backend tests, 95 % coverage
 python scripts/smoke_test.py http://localhost:8080 http://localhost:8025   # 29 end-to-end checks
 ```
 
 - **Backend tests** run in the backend container against their own database `mfa_test` (created and removed for each run) and the real Redis and Mailpit containers, on keys of their own. They cover registration, both second factors, sessions, lockout, password reset, roles, the mail queue and worker, the error format and observability.
-- **Smoke test** against the running system, through the gateway like a browser; it reads codes and links from Mailpit's API: registration and confirmation, login with mail code, app setup and app login, history, password reset, lockout, rate limit, roles, load balancing.
+- **Smoke test** against the running system, through the gateway like a browser; it reads codes and links from Mailpit's API: registration and confirmation, login with mail code, app setup and app login, history, password reset, lockout, rate limit, roles, load balancing. Its accounts (`smoke-…@example.org`) stay in the database and work like real ones, but the admin views leave them out.
 - **CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds all containers on every push from a clean checkout, runs the backend tests and then the smoke test.
 
 ## Configuration
@@ -308,6 +308,7 @@ The starting point was our earlier project for the course "Current Topics in IT 
 | v1.0.0 | Documentation for the submission |
 | v1.1.0 | New interface design: navy and white, live system status |
 | v1.2.0 | Last login per account in the admin view |
+| v1.3.0 | Admin views hide the accounts of the automated tests |
 
 Up to v1.0.0 the user interface was a 1:1 rebuild of the original in plain HTML, CSS and JavaScript (screenshots of the original are in [`docs/reference/`](docs/reference/)). Since v1.1.0 it has its own design with the same functions: a navy half that explains each step and a white half with the form, a status bar for the distributed system, and the login steps as a sequence. It is still plain HTML, CSS and JavaScript without a build step.
 

@@ -7,6 +7,11 @@ from psycopg_pool import ConnectionPool
 
 _COLUMNS = "id, email, password_hash, is_admin, verified, created_at"
 
+# Accounts that the automated tests create against a running installation
+# (scripts/smoke_test.py and the browser tests): smoke-…, e2e-…, design-… at example.org.
+# They stay in the database, so tests run like real users, but the admin views hide them.
+NOT_A_TEST_ACCOUNT = r"u.email !~ '^(smoke|e2e|design)-[^@]*@example\.org$'"
+
 
 @dataclass(frozen=True)
 class User:
@@ -78,11 +83,12 @@ class UserRepository:
             return cur.execute(f"SELECT {_COLUMNS} FROM users WHERE id = %s", (user_id,)).fetchone()
 
     def list_all(self) -> list[tuple[str, bool, datetime, datetime | None]]:
-        """(email, is_admin, created_at, last login or None), oldest account first."""
+        """(email, is_admin, created_at, last login or None), oldest account first, without test accounts."""
         with self._pool.connection() as con:
             return con.execute(
                 "SELECT u.email, u.is_admin, u.created_at, max(l.logged_in_at) "
                 "FROM users u LEFT JOIN logins l ON l.user_id = u.id "
+                f"WHERE {NOT_A_TEST_ACCOUNT} "
                 "GROUP BY u.id ORDER BY u.created_at, u.id").fetchall()
 
     def get_by_email(self, email: str) -> User | None:

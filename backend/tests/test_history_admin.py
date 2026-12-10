@@ -60,3 +60,17 @@ def test_admin_sees_all_users_and_all_logins(people):
 def test_history_and_admin_views_need_a_login(client):
     for path in ("/api/v1/me/logins", "/api/v1/admin/users", "/api/v1/admin/logins"):
         assert client.get(path).status_code == 401
+
+
+def test_admin_views_hide_test_accounts(people, pool):
+    """Accounts of the smoke and browser tests stay usable but do not show up for admins."""
+    users = UserRepository(pool)
+    for email in ("smoke-1796681903@example.org", "e2e-unverified@example.org", "design-1@example.org"):
+        users.create(email, hash_password("test-password"), verified=True)
+    _login(people, "smoke-1796681903@example.org", "test-password")
+    assert people.get("/api/v1/me").json()["login_count"] == 1      # works like a real account
+    _login(people, "boss@example.org", "boss-password")
+    emails = [u["email"] for u in people.get("/api/v1/admin/users").json()]
+    assert emails == ["admin@mfa.local", "alice@example.org", "boss@example.org"]
+    accounts = {r["account"] for r in people.get("/api/v1/admin/logins").json()}
+    assert accounts == {"alice@example.org", "boss@example.org"}
