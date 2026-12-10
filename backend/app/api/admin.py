@@ -12,8 +12,9 @@ router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 def all_users(mfa_session: str | None = Cookie(default=None),
               sessions=Depends(deps.sessions), users=Depends(deps.users)) -> list[dict]:
     auth.admin(sessions, mfa_session)
-    return [{"email": email, "admin": is_admin, "created": utc(created)}
-            for email, is_admin, created in users.list_all()]
+    return [{"email": email, "admin": is_admin, "created": utc(created),
+             "last_login": utc(last) if last else None}
+            for email, is_admin, created, last in users.list_all()]
 
 
 @router.get("/logins")

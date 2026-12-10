@@ -54,7 +54,7 @@ const LOGIN_COLUMNS = [["Time (UTC)", (r) => r.time], ["Account", (r) => r.accou
   if (me.role === "admin") {
     const [users, logins] = await Promise.all([apiGet("/admin/users"), apiGet("/admin/logins")]);
     addTable("Admin: all users", [["Email", (u) => u.email], ["Admin", (u) => (u.admin ? "yes" : "")],
-      ["Created (UTC)", (u) => u.created]], users.data || []);
+      ["Created (UTC)", (u) => u.created], ["Last login (UTC)", (u) => u.last_login || "never"]], users.data || []);
     addTable("Admin: all logins", LOGIN_COLUMNS, logins.data || []);
   } else {
     const logins = await apiGet("/me/logins");

@@ -49,6 +49,9 @@ def test_admin_sees_all_users_and_all_logins(people):
     assert [(u["email"], u["admin"]) for u in users] == [
         ("admin@mfa.local", True), ("alice@example.org", False), ("boss@example.org", True)]
     assert all(ISO_UTC.fullmatch(u["created"]) for u in users)
+    # last login: none yet for the startup admin, the latest login for the others
+    assert users[0]["last_login"] is None
+    assert all(ISO_UTC.fullmatch(u["last_login"]) for u in users[1:])
     logins = people.get("/api/v1/admin/logins").json()
     assert [r["account"] for r in logins] == ["boss@example.org", "alice@example.org",
                                               "boss@example.org", "alice@example.org"]

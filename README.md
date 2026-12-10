@@ -4,7 +4,7 @@ Multi-factor authentication as a distributed system. A login with a password and
 
 Project for the course **Distributed Systems**, HFT Stuttgart, winter semester 2026/27 (PVL lab). Team of two students.
 
-> **Version 1.1.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 84 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
+> **Version 1.2.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 84 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
 
 ![Start page](docs/screenshots/1-start-page.png)
 
@@ -231,7 +231,7 @@ All routes are under `/api/v1` and documented at `/api/docs`. Errors use one for
 | POST | `/api/v1/me/totp/confirm` | Confirm the setup with a first code (`code`) | `204` / `400` |
 | POST | `/api/v1/password-resets` | Request a reset link (`email`), same answer for every address; 30 minutes, once | `202` |
 | PUT | `/api/v1/password-resets/{token}` | Set a new password (`password`, `repeat`); the second factor stays | `204` / `400` |
-| GET | `/api/v1/admin/users` | All accounts (admins only) | `200` / `401` / `403` |
+| GET | `/api/v1/admin/users` | All accounts with creation time and last login (admins only) | `200` / `401` / `403` |
 | GET | `/api/v1/admin/logins` | All logins (admins only) | `200` / `401` / `403` |
 | GET | `/api/health`, `/api/ready` | Liveness, readiness | `200` / `503` |
 
@@ -307,6 +307,7 @@ The starting point was our earlier project for the course "Current Topics in IT 
 | v0.14.0 | End-to-end smoke test, coverage and CI |
 | v1.0.0 | Documentation for the submission |
 | v1.1.0 | New interface design: navy and white, live system status |
+| v1.2.0 | Last login per account in the admin view |
 
 Up to v1.0.0 the user interface was a 1:1 rebuild of the original in plain HTML, CSS and JavaScript (screenshots of the original are in [`docs/reference/`](docs/reference/)). Since v1.1.0 it has its own design with the same functions: a navy half that explains each step and a white half with the form, a status bar for the distributed system, and the login steps as a sequence. It is still plain HTML, CSS and JavaScript without a build step.
 
