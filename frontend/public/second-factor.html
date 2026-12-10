@@ -3,57 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a3a">
   <title>MFA Service</title>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <main class="page">
-    <header class="topbar">
-      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
-      <ol class="steps" aria-label="Progress">
-        <li class="step done">1. Password</li>
-        <li class="step on" aria-current="step">2. Second factor</li>
-        <li class="step">3. Verified</li>
+  <header class="topbar">
+    <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <dl class="status" aria-label="System status">
+      <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
+      <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
+      <div><dt>Database</dt><dd id="st-db">–</dd></div>
+      <div><dt>Mail queue</dt><dd id="st-queue">–</dd></div>
+    </dl>
+  </header>
+  <main class="split">
+    <section class="side">
+      <h1 class="page-title">Choose your second factor</h1>
+      <p class="page-lede">Your password is correct. Now confirm that it is really you.</p>
+      <dl class="notes">
+        <div><dt>A password alone is not enough</dt><dd>Passwords leak, get reused or guessed. With a second factor an attacker also needs your inbox or your phone.</dd></div>
+      </dl>
+      <ol class="sequence" aria-label="Login steps">
+        <li class="done"><span class="n">01</span><span>Password</span><span class="s">Done</span></li>
+        <li aria-current="step"><span class="n">02</span><span>Second factor</span><span class="s">Mail or app</span></li>
+        <li><span class="n">03</span><span>Account</span><span class="s">Session</span></li>
       </ol>
-    </header>
-
-    <div class="columns-main-side">
-      <section>
-        <h1 class="page-title">Choose your second factor</h1>
-        <p class="page-lede">Your password is correct. Now confirm that it is really you.</p>
-        <p class="account">Account: <b id="account-email"></b></p>
-
-        <span class="widget-label" id="method-label">Method</span>
-        <div class="radio-group" role="radiogroup" aria-labelledby="method-label">
-          <label class="radio">
-            <input type="radio" name="method" value="app">
-            <span class="dot" aria-hidden="true"></span>
-            <span><span class="text">App</span><span class="caption" id="caption-app"></span></span>
-          </label>
-          <label class="radio">
-            <input type="radio" name="method" value="mail">
-            <span class="dot" aria-hidden="true"></span>
-            <span><span class="text">Mail</span><span class="caption">6-digit code sent to your email, valid for 5 minutes</span></span>
-          </label>
-        </div>
-
-        <div class="button-row" style="margin-top: var(--gap)">
-          <button class="btn btn-primary btn-auto" type="button" id="continue">Continue</button>
-          <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
-        </div>
-        <div class="alert-slot" id="choice-alert"></div>
-      </section>
-
-      <aside class="card blue">
-        <div class="label">Why a second factor?</div>
-        <div class="h">A password alone is not enough</div>
-        <p>Passwords leak, get reused or guessed. A second factor means an attacker also needs your inbox or your phone.</p>
-      </aside>
-    </div>
+    </section>
+    <section class="work">
+      <h2 class="work-title">How do you want to confirm?</h2>
+      <p class="work-lede">Signed in as <b id="account-email"></b></p>
+      <div class="radio-group" role="radiogroup" aria-label="Second factor">
+        <label class="radio">
+          <input type="radio" name="method" value="app">
+          <span class="dot" aria-hidden="true"></span>
+          <span><span class="text">Authenticator app</span><span class="caption" id="caption-app"></span></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="method" value="mail">
+          <span class="dot" aria-hidden="true"></span>
+          <span><span class="text">Code by email</span><span class="caption">6-digit code sent to your email, valid for 5 minutes</span></span>
+        </label>
+      </div>
+      <div class="button-row">
+        <button class="btn btn-primary" type="button" id="continue">Continue<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        <button class="btn btn-link" type="button" id="cancel">Cancel</button>
+      </div>
+      <div class="alert-slot" id="choice-alert"></div>
+      <p class="trace"><span>answered by <span id="trace-instance">–</span></span><span>request <span id="trace-request">–</span></span></p>
+    </section>
   </main>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
   <script src="js/second-factor.js"></script>
 </body>
 </html>

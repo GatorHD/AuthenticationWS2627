@@ -1,6 +1,6 @@
 // Logged-in page: only reachable after both factors.
 
-const METHOD_NAMES = { mail: "Mail", app: "App" };
+const METHOD_NAMES = { mail: "Email code", app: "Authenticator app" };
 
 // A table like st.table: index column 0, 1, 2 ... and one column per key.
 function addTable(title, columns, rows) {
@@ -17,6 +17,12 @@ function addTable(title, columns, rows) {
     head.append(th);
   });
   const body = table.createTBody();
+  if (rows.length === 0) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = columns.length + 1;
+    cell.className = "empty";
+    cell.textContent = "No entries yet.";
+  }
   rows.forEach((row, i) => {
     const tr = body.insertRow();
     const index = tr.insertCell();
@@ -30,7 +36,7 @@ function addTable(title, columns, rows) {
   box.append(heading, wrap);
 }
 
-const LOGIN_COLUMNS = [["Time (UTC)", (r) => r.time], ["Account", (r) => r.account], ["Second factor", (r) => r.method]];
+const LOGIN_COLUMNS = [["Time (UTC)", (r) => r.time], ["Account", (r) => r.account], ["Second factor", (r) => ({ Mail: "Email code", App: "Authenticator app" }[r.method] || r.method)]];
 
 (async () => {
   const result = await apiGet("/me");

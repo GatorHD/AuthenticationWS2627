@@ -4,7 +4,7 @@ Multi-factor authentication as a distributed system. A login with a password and
 
 Project for the course **Distributed Systems**, HFT Stuttgart, winter semester 2026/27 (PVL lab). Team of two students.
 
-> **Version 1.0.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 84 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
+> **Version 1.1.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 84 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
 
 ![Start page](docs/screenshots/1-start-page.png)
 
@@ -123,15 +123,15 @@ If another program already uses port 8080 or 8025, set `FRONTEND_PORT` and `MAIL
 ## Using the application
 
 1. **Create an account** on the start page (tab "Create account"). Open the mail in Mailpit and click the confirmation link.
-2. **Log in** with email and password, choose **Mail**, and enter the 6-digit code from Mailpit.
-3. On the logged-in page, **set up the authenticator app**: scan the QR code with Ente Auth, 2FAS, Google or Microsoft Authenticator and confirm one code. From then on you can log in with **App**.
+2. **Log in** with email and password, choose **Code by email**, and enter the 6-digit code from Mailpit.
+3. On the logged-in page, **set up the authenticator app**: scan the QR code with Ente Auth, 2FAS, Google or Microsoft Authenticator and confirm one code. From then on you can log in with **Authenticator app**.
 4. **Forgot password?** sends a reset link; afterwards the second factor is still required.
 
 | Choose the second factor | Code from the mail | Logged in (admin) |
 |---|---|---|
 | ![Second factor](docs/screenshots/2-second-factor.png) | ![Mail code](docs/screenshots/3-mail-code.png) | ![Logged in](docs/screenshots/4-logged-in.png) |
 
-The small note "backend …" in the bottom right corner shows which backend instance answered the last request.
+The bar at the top shows the live state of gateway, backend, database and mail queue (read from `/api/ready` every 5 seconds); stop a container and it turns to "down". The line under each form shows which backend instance answered the last request and its request ID.
 
 ## Distributed systems patterns, with demos
 
@@ -306,7 +306,8 @@ The starting point was our earlier project for the course "Current Topics in IT 
 | v0.13.0 | Observability: request IDs, JSON logs, metrics, Grafana |
 | v0.14.0 | End-to-end smoke test, coverage and CI |
 | v1.0.0 | Documentation for the submission |
+| v1.1.0 | New interface design: navy and white, live system status |
 
-The user interface is a 1:1 rebuild of the original in plain HTML, CSS and JavaScript: positions, sizes and colours were measured in the original and compared after each page (desktop and 375 px). Screenshots of the original are in [`docs/reference/`](docs/reference/).
+Up to v1.0.0 the user interface was a 1:1 rebuild of the original in plain HTML, CSS and JavaScript (screenshots of the original are in [`docs/reference/`](docs/reference/)). Since v1.1.0 it has its own design with the same functions: a navy half that explains each step and a white half with the form, a status bar for the distributed system, and the login steps as a sequence. It is still plain HTML, CSS and JavaScript without a build step.
 
-The fonts Source Sans Pro and Source Code Pro are licensed under the SIL Open Font License ([`frontend/public/fonts/OFL.txt`](frontend/public/fonts/OFL.txt)).
+The fonts IBM Plex Sans and IBM Plex Mono are licensed under the SIL Open Font License ([`frontend/public/fonts/OFL.txt`](frontend/public/fonts/OFL.txt)).

@@ -3,116 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a3a">
   <title>MFA Service</title>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/landing.css">
 </head>
-<body>
-  <main class="page">
-    <div class="eyebrow">HFT Stuttgart &middot; Distributed Systems Project &middot; WS 2026/27</div>
-    <h1 class="headline">Your Multi-Factor Authentication Service</h1>
-
-    <div class="split">
-      <div class="intro">
-        <p>With this project we show how a login protects an identity with two factors: a password
-          and a one-time code. We built both factors ourselves, attack them in our own lab and
-          compare email codes with authenticator apps.</p>
-        <div class="chips">
-          <span class="chip">Argon2id password hashes</span>
-          <span class="chip">6-digit email code, 5 minutes</span>
-          <span class="chip">Single-use codes</span>
-          <span class="chip">No external identity provider</span>
-        </div>
+<body class="landing">
+  <header class="topbar">
+    <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <dl class="status" aria-label="System status">
+      <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
+      <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
+      <div><dt>Database</dt><dd id="st-db">–</dd></div>
+      <div><dt>Mail queue</dt><dd id="st-queue">–</dd></div>
+    </dl>
+  </header>
+  <main class="split">
+    <section class="side">
+      <h1 class="page-title">Proof in two steps.</h1>
+      <p class="page-lede">A password you know, then a code you hold: from your mailbox or from your
+        authenticator app. Any backend instance can carry you through, because the session lives in the database.</p>
+      <ol class="sequence" aria-label="Login steps">
+        <li aria-current="step"><span class="n">01</span><span>Password</span><span class="s">Argon2id</span></li>
+        <li><span class="n">02</span><span>Second factor</span><span class="s">Mail or app</span></li>
+        <li><span class="n">03</span><span>Account</span><span class="s">Session</span></li>
+      </ol>
+    </section>
+    <section class="work">
+      <h2 class="work-title">Sign in</h2>
+      <div class="alert-slot notice" id="notice"></div>
+      <div class="tabs" role="tablist" aria-label="Log in or create account">
+        <button class="tab" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true">Log in</button>
+        <button class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="false" tabindex="-1">Create account</button>
       </div>
 
-      <section class="login" aria-labelledby="login-title">
-        <h2 class="panel-title" id="login-title">Log in</h2>
-        <p class="panel-lede">Step 1 of 3: your password. The second factor follows.</p>
-        <div class="alert-slot notice" id="notice"></div>
-
-        <div class="tabs" role="tablist" aria-label="Log in or create account">
-          <button class="tab" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true">Log in</button>
-          <button class="tab" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="false" tabindex="-1">Create account</button>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-login" aria-labelledby="tab-login">
-          <form class="form-card" id="form-login" novalidate>
-            <div class="field">
-              <label for="login-email">Email</label>
-              <div class="input"><input id="login-email" name="email" type="email" autocomplete="username"></div>
+      <div class="tab-panel" role="tabpanel" id="panel-login" aria-labelledby="tab-login">
+        <form class="form-card" id="form-login" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <div class="input"><input id="login-email" name="email" type="email" autocomplete="username"></div>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="input">
+              <input id="login-password" name="password" type="password" autocomplete="current-password">
+              <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
+                <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
+              </button>
             </div>
-            <div class="field">
-              <label for="login-password">Password</label>
-              <div class="input">
-                <input id="login-password" name="password" type="password" autocomplete="current-password">
-                <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
-                  <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                  <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-                </button>
-              </div>
-            </div>
-            <button class="btn btn-primary" type="submit">Log in</button>
-          </form>
-          <div class="alert-slot" id="login-alert"></div>
-          <button class="btn btn-secondary forgot" type="button">Forgot password?</button>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-register" aria-labelledby="tab-register" hidden>
-          <form class="form-card" id="form-register" novalidate>
-            <div class="field">
-              <label for="register-email">Email</label>
-              <div class="input"><input id="register-email" name="email" type="email" autocomplete="email"></div>
-            </div>
-            <div class="field">
-              <label for="register-password">Password</label>
-              <div class="input">
-                <input id="register-password" name="password" type="password" autocomplete="new-password">
-                <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
-                  <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                  <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="register-repeat">Repeat password</label>
-              <div class="input">
-                <input id="register-repeat" name="repeat" type="password" autocomplete="new-password">
-                <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
-                  <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-                  <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-                </button>
-              </div>
-            </div>
-            <button class="btn btn-primary" type="submit">Create account</button>
-          </form>
-          <div class="alert-slot" id="register-alert"></div>
-        </div>
-      </section>
-    </div>
-
-    <div class="moment">Two factors. Built by hand. Attacked on purpose.</div>
-    <h2 class="section-title">What we compare</h2>
-    <div class="cards">
-      <div class="card blue">
-        <div class="label">Factor A &middot; available</div>
-        <div class="h">Code by email</div>
-        <p>A random 6-digit code goes to your inbox. It expires after 5 minutes and works only once.</p>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-primary" type="submit">Continue<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+            <button class="btn btn-link forgot" type="button">Forgot password?</button>
+          </div>
+        </form>
+        <div class="alert-slot" id="login-alert"></div>
       </div>
-      <div class="card green">
-        <div class="label">Factor B &middot; available</div>
-        <div class="h">Authenticator app</div>
-        <p>A time-based code (TOTP, RFC 6238) from an app on your phone, implemented by us following the standard.</p>
+
+      <div class="tab-panel" role="tabpanel" id="panel-register" aria-labelledby="tab-register" hidden>
+        <form class="form-card" id="form-register" novalidate>
+          <div class="field">
+            <label for="register-email">Email</label>
+            <div class="input"><input id="register-email" name="email" type="email" autocomplete="email"></div>
+          </div>
+          <div class="field">
+            <label for="register-password">Password</label>
+            <div class="input">
+              <input id="register-password" name="password" type="password" autocomplete="new-password">
+              <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
+                <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="register-repeat">Repeat password</label>
+            <div class="input">
+              <input id="register-repeat" name="repeat" type="password" autocomplete="new-password">
+              <button class="reveal" type="button" aria-label="Show password text" aria-pressed="false">
+                <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-primary" type="submit">Create account<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+          </div>
+        </form>
+        <div class="alert-slot" id="register-alert"></div>
       </div>
-      <div class="card lilac">
-        <div class="label">Attack lab</div>
-        <div class="h">How easy is a bypass?</div>
-        <p>We attack both factors in our own lab: guessing, phishing relay, and password reset as a way around MFA.</p>
-      </div>
-    </div>
+      <p class="trace"><span>answered by <span id="trace-instance">–</span></span><span>request <span id="trace-request">–</span></span></p>
+    </section>
   </main>
+  <section class="compare" aria-labelledby="compare-title">
+    <h2 class="compare-title" id="compare-title">Email code or authenticator app</h2>
+    <p class="compare-lede">Both second factors are built by hand in this project, without an external identity
+      provider. In our own lab we attack them: guessing, phishing relay, and the password reset as a way around MFA.</p>
+    <table class="compare-table">
+      <thead><tr><td></td><th scope="col">Code by email</th><th scope="col">Authenticator app</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Code</th><td data-factor="Email">6 random digits</td><td data-factor="App">6 digits, time-based (TOTP, RFC 6238)</td></tr>
+        <tr><th scope="row">Valid for</th><td data-factor="Email">5 minutes, once</td><td data-factor="App">30 seconds, once</td></tr>
+        <tr><th scope="row">Delivered by</th><td data-factor="Email">Mail, sent through a Redis queue</td><td data-factor="App">Computed on your phone, no network needed</td></tr>
+        <tr><th scope="row">Stored as</th><td data-factor="Email">SHA-256 hash of the code</td><td data-factor="App">Shared secret, set up with a QR code</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <footer class="colophon"><span>HFT Stuttgart · Distributed Systems Project · WS 2026/27</span><span>Passwords hashed with Argon2id</span></footer>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
   <script src="js/landing.js"></script>
 </body>
 </html>

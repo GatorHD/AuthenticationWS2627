@@ -8,3 +8,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+
+# Design tool working files (sketches, decision pages)
+.impeccable/
+PRODUCT.md

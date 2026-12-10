@@ -1,16 +1,11 @@
-Source Sans Pro (Regular, SemiBold, Bold) and Source Code Pro (Regular), taken
-unmodified from the Streamlit package that the original Streamlit version of this
-application used.
+IBM Plex Sans (variable, weights 400 to 600) and IBM Plex Mono (Regular, Medium),
+latin subsets as WOFF2 from Google Fonts, unmodified.
 
-Source Sans Pro: Copyright 2010, 2012, 2014 Adobe Systems Incorporated
-(http://www.adobe.com/), with Reserved Font Name 'Source'.
-Source Code Pro: Copyright 2010, 2012 Adobe Systems Incorporated
-(http://www.adobe.com/), with Reserved Font Name 'Source'.
+IBM Plex: Copyright 2017 IBM Corp. with Reserved Font Name "Plex".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
+https://openfontlicense.org
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

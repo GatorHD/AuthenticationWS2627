@@ -3,41 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a3a">
   <title>MFA Service</title>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <main class="page">
-    <header class="topbar">
-      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
-      <ol class="steps" aria-label="Progress">
-        <li class="step done">1. Password</li>
-        <li class="step done">2. Second factor</li>
-        <li class="step on" aria-current="step">3. Verified</li>
-      </ol>
-    </header>
-
+  <header class="topbar">
+    <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <dl class="status" aria-label="System status">
+      <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
+      <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
+      <div><dt>Database</dt><dd id="st-db">–</dd></div>
+      <div><dt>Mail queue</dt><dd id="st-queue">–</dd></div>
+    </dl>
+  </header>
+  <main class="band">
     <h1 class="page-title">You are logged in</h1>
     <p class="page-lede">Welcome, <b id="account-email"></b>. Both factors were verified and your session is active.</p>
-
-    <div class="tiles">
-      <div class="tile blue"><div class="k">Second factor</div><div class="v" id="tile-method"></div></div>
-      <div class="tile lilac"><div class="k">Your logins</div><div class="v" id="tile-logins"></div></div>
-      <div class="tile green"><div class="k">Role</div><div class="v" id="tile-role"></div></div>
-    </div>
-
-    <section class="account-section">
-      <div class="alert-slot notice" id="flash"></div>
-      <h3 class="subheader">Authenticator app</h3>
-      <p class="text" id="app-active" hidden>Active. You can choose <b>App</b> as second factor when you log in.</p>
-      <div id="app-setup" hidden><button class="btn btn-primary btn-auto" type="button" id="setup">Set up authenticator app</button></div>
-      <div class="tables" id="tables"></div>
-      <div><button class="btn btn-secondary" type="button" id="logout">Log out</button></div>
-    </section>
+    <dl class="facts">
+      <div><dt>Second factor</dt><dd id="tile-method">–</dd></div>
+      <div><dt>Your logins</dt><dd id="tile-logins">–</dd></div>
+      <div><dt>Role</dt><dd id="tile-role">–</dd></div>
+    </dl>
   </main>
+  <div class="sheet">
+    <div class="sheet-grid">
+      <section>
+        <h2 class="subheader">Authenticator app</h2>
+        <div class="alert-slot notice" id="flash"></div>
+        <p class="text" id="app-active" hidden>Active. You can choose <b>Authenticator app</b> as second factor when you log in.</p>
+        <div id="app-setup" hidden>
+          <p class="text">Not set up yet. Until then every login uses a code by email.</p>
+          <button class="btn btn-primary" type="button" id="setup" style="margin-top:20px">Set up authenticator app<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        </div>
+        <div style="margin-top:40px"><button class="btn btn-secondary" type="button" id="logout">Log out</button></div>
+        <p class="trace" style="margin-top:40px"><span>answered by <span id="trace-instance">–</span></span><span>request <span id="trace-request">–</span></span></p>
+      </section>
+      <section class="tables" id="tables"></section>
+    </div>
+  </div>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
   <script src="js/account.js"></script>
 </body>
 </html>

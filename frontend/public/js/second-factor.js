@@ -1,7 +1,7 @@
 // Second-factor page: only reachable with a login in state mfa_pending.
 
 const NO_APP = "No authenticator app is set up for this account yet. "
-  + "Log in with Mail, then choose 'Set up authenticator app'.";
+  + "Log in with a code by email, then choose 'Set up authenticator app'.";
 let hasApp = false;
 
 (async () => {
@@ -14,7 +14,7 @@ let hasApp = false;
   document.getElementById("account-email").textContent = result.data.email;
   document.getElementById("caption-app").textContent = hasApp
     ? "Code from your authenticator app, e.g. Ente Auth"
-    : "Not set up yet: log in with Mail once, then set up the app";
+    : "Not set up yet: log in with a code by email once, then set up the app";
   // Preselect the app if it is set up, otherwise mail (as in the original)
   document.querySelector(`input[name=method][value=${hasApp ? "app" : "mail"}]`).checked = true;
 })();

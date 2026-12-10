@@ -3,62 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a3a">
   <title>MFA Service</title>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <main class="page">
-    <header class="topbar">
-      <div class="brand">MFA Service<span>Secure login demonstrator</span></div>
-      <ol class="steps" aria-label="Progress">
-        <li class="step done">1. Password</li>
-        <li class="step on" aria-current="step">2. Second factor</li>
-        <li class="step">3. Verified</li>
+  <header class="topbar">
+    <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <dl class="status" aria-label="System status">
+      <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
+      <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
+      <div><dt>Database</dt><dd id="st-db">–</dd></div>
+      <div><dt>Mail queue</dt><dd id="st-queue">–</dd></div>
+    </dl>
+  </header>
+  <main class="split">
+    <section class="side">
+      <h1 class="page-title">Check your inbox</h1>
+      <p class="page-lede">We sent a 6-digit code to <b id="account-email"></b>. It is valid for 5 minutes and works only once.</p>
+      <dl class="notes">
+        <div><dt>Where is my code?</dt><dd>In the local setup Mailpit catches every mail. Open its web interface, by default on port <code>8025</code>.</dd></div>
+        <div><dt>One code, one use</dt><dd>Requesting a new code makes the old one invalid.</dd></div>
+      </dl>
+      <ol class="sequence" aria-label="Login steps">
+        <li class="done"><span class="n">01</span><span>Password</span><span class="s">Done</span></li>
+        <li aria-current="step"><span class="n">02</span><span>Second factor</span><span class="s">Mail or app</span></li>
+        <li><span class="n">03</span><span>Account</span><span class="s">Session</span></li>
       </ol>
-    </header>
-
-    <div class="columns-main-side">
-      <section>
-        <h1 class="page-title">Enter the code from your email</h1>
-        <p class="page-lede">We sent a 6-digit code to <b id="account-email"></b>.
-          It is valid for 5 minutes and works only once.</p>
-
-        <form class="form-card" id="form-code" novalidate>
+    </section>
+    <section class="work">
+      <h2 class="work-title">Enter the code</h2>
+      <form class="form-card" id="form-code" novalidate>
           <div class="field">
-            <label for="code">Code</label>
+            <label for="code">Code from the mail</label>
             <div class="input">
               <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
               <span class="counter" id="counter" aria-hidden="true">0/6</span>
             </div>
           </div>
-          <button class="btn btn-primary btn-auto" type="submit">Verify</button>
-        </form>
-        <div class="alert-slot" id="verify-alert"></div>
-
-        <div class="button-row" style="margin-top: var(--gap)">
-          <button class="btn btn-secondary" type="button" id="resend">Send new code</button>
-          <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
+        <div class="button-row">
+          <button class="btn btn-primary" type="submit">Verify<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
         </div>
-        <div class="alert-slot" id="resend-alert"></div>
-      </section>
-
-      <aside class="side-stack">
-        <div class="card blue">
-          <div class="label">Where is my code?</div>
-          <div class="h">Check your inbox</div>
-          <p>In the local setup every mail is caught by Mailpit. Open its web interface (by default on port 8025) to read the code.</p>
-        </div>
-        <div class="card green">
-          <div class="label">Good to know</div>
-          <div class="h">One code, one use</div>
-          <p>Requesting a new code makes the old one invalid, and every code expires after 5 minutes.</p>
-        </div>
-      </aside>
-    </div>
+      </form>
+      <div class="alert-slot" id="verify-alert"></div>
+      <div class="button-row">
+        <button class="btn btn-secondary" type="button" id="resend">Send new code</button>
+        <button class="btn btn-link" type="button" id="cancel">Cancel</button>
+      </div>
+      <div class="alert-slot" id="resend-alert"></div>
+      <p class="trace"><span>answered by <span id="trace-instance">–</span></span><span>request <span id="trace-request">–</span></span></p>
+    </section>
   </main>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
   <script src="js/mail-code.js"></script>
 </body>
 </html>
