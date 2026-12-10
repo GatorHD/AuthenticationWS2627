@@ -6,6 +6,8 @@ function setStatus(id, text, up) {
   if (!el) return;
   el.textContent = text;
   el.dataset.state = up ? "up" : "down";
+  // Architecture page: the boxes of the diagram follow the same status
+  document.querySelectorAll(`[data-status-for="${id}"]`).forEach((n) => n.classList.toggle("is-down", !up));
 }
 
 async function pollStatus() {

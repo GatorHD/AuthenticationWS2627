@@ -20,6 +20,7 @@
 .colophon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 32px;
             margin-top: 96px; padding: 28px var(--pad); border-top: 1px solid var(--rule-navy);
             font-size: 14px; color: var(--on-navy-3); }
+.colophon a { color: var(--on-navy); text-underline-offset: 4px; }
 
 @media (max-width: 960px) {
   .landing .split { min-height: 0; }

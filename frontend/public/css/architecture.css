@@ -1,0 +1,59 @@
+/* Architecture page: diagrams on the white sheet, drawn in navy lines. */
+
+.arch > section + section { margin-top: 88px; }
+.arch .text { max-width: 72ch; margin-top: 12px; }
+.figure { margin-top: 32px; overflow-x: auto; }
+.diagram { display: block; width: 100%; max-width: 1200px; min-width: 880px; height: auto;
+           font-family: var(--sans); }
+.arch .caption { margin-top: 12px; }
+.swipe { display: none; }
+
+/* Nodes: white boxes with a navy line, the gateway filled as the one entry point */
+.node rect { fill: var(--white); stroke: var(--navy); stroke-width: 1.5; }
+.node .t { font-size: 19px; font-weight: 600; fill: var(--ink); }
+.node .s { font-family: var(--mono); font-size: 13px; fill: var(--ink-3); }
+.node.strong rect { fill: var(--navy); }
+.node.strong .t { fill: var(--white); }
+.node.strong .s { fill: rgba(255, 255, 255, 0.72); }
+.node.is-down rect { fill: var(--error-bg); stroke: var(--error); stroke-dasharray: 6 4; }
+.node.is-down .t, .node.is-down .s { fill: var(--error); }
+
+.zone { fill: var(--paper); stroke: var(--rule); stroke-dasharray: 4 4; }
+.edges path, .bus { fill: none; stroke: var(--navy); stroke-width: 1.5; }
+.bus { marker-end: none; }
+.lbl { font-family: var(--mono); font-size: 12.5px; fill: var(--ink-2); }
+
+/* Sequence diagram */
+.lane { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.life { stroke: var(--rule); stroke-width: 1.5; }
+.msg { fill: none; stroke: var(--navy); stroke-width: 1.5; }
+.msg.reply { stroke-dasharray: 6 5; }
+.msg.async { stroke-dasharray: 2 4; }
+.seq .lbl { fill: var(--ink); }
+
+/* Step numbers in front of the browser's requests */
+.stepdot { fill: var(--navy); }
+.stepno { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--white); }
+.arch-band .page-title { max-width: 16ch; }
+.arch .caption code { font-family: var(--mono); font-size: 0.92em; }
+
+/* Container table */
+.roles tbody th { padding: 11px 12px; background: none; border-bottom: 1px solid var(--rule); white-space: nowrap;
+                  text-transform: none; letter-spacing: 0; vertical-align: top; color: var(--ink); }
+.roles code { font-family: var(--mono); font-size: 14px; }
+.roles td { vertical-align: top; }
+.roles .img { color: var(--ink-2); white-space: nowrap; }
+
+@media (max-width: 960px) {
+  .arch > section + section { margin-top: 64px; }
+  .swipe { display: block; margin-top: 16px; font-size: 14px; color: var(--ink-3); }
+  .figure { margin-top: 12px; }
+  .roles thead { display: none; }
+  .roles, .roles tbody, .roles tr, .roles tbody th, .roles td { display: block; width: auto; }
+  .roles tr { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .roles tbody th, .roles td { padding: 4px 0; border: 0; white-space: normal; }
+  .roles tbody th code { font-size: 16px; font-weight: 500; }
+  .roles td::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: 12px;
+                      letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .roles tbody tr:hover td { background: none; }
+}

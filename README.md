@@ -4,7 +4,7 @@ Multi-factor authentication as a distributed system. A login with a password and
 
 Project for the course **Distributed Systems**, HFT Stuttgart, winter semester 2026/27 (PVL lab). Team of two students.
 
-> **Version 1.3.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 85 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
+> **Version 1.4.0.** All features of the original single-process Streamlit app, rebuilt as a distributed system; 85 backend tests (95 % coverage), an end-to-end smoke test and CI on GitHub.
 
 ![Start page](docs/screenshots/1-start-page.png)
 
@@ -34,6 +34,8 @@ Project for the course **Distributed Systems**, HFT Stuttgart, winter semester 2
 | Deliverables: code, Dockerfiles, compose file, README, optional screenshots | This repository; screenshots in [`docs/`](docs/) |
 
 ## Architecture
+
+The app explains this itself on the page **Architecture** (link in the top bar, `/architecture`): a container diagram whose boxes follow the live status, a sequence diagram of one login across both backend instances, and what each container does and what happens when it stops.
 
 ```mermaid
 flowchart LR
@@ -309,6 +311,7 @@ The starting point was our earlier project for the course "Current Topics in IT 
 | v1.1.0 | New interface design: navy and white, live system status |
 | v1.2.0 | Last login per account in the admin view |
 | v1.3.0 | Admin views hide the accounts of the automated tests |
+| v1.4.0 | Architecture page with container and sequence diagrams |
 
 Up to v1.0.0 the user interface was a 1:1 rebuild of the original in plain HTML, CSS and JavaScript (screenshots of the original are in [`docs/reference/`](docs/reference/)). Since v1.1.0 it has its own design with the same functions: a navy half that explains each step and a white half with the form, a status bar for the distributed system, and the login steps as a sequence. It is still plain HTML, CSS and JavaScript without a build step.
 

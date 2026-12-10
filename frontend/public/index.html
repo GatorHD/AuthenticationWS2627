@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1a3a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>MFA Service</title>
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
@@ -13,6 +14,7 @@
 <body class="landing">
   <header class="topbar">
     <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <nav class="nav" aria-label="Pages"><a href="/" aria-current="page">Login</a><a href="/architecture">Architecture</a></nav>
     <dl class="status" aria-label="System status">
       <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
       <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
@@ -112,7 +114,7 @@
       </tbody>
     </table>
   </section>
-  <footer class="colophon"><span>HFT Stuttgart · Distributed Systems Project · WS 2026/27</span><span>Passwords hashed with Argon2id</span></footer>
+  <footer class="colophon"><span>HFT Stuttgart · Distributed Systems Project · WS 2026/27</span><a href="/architecture">How the containers work together</a></footer>
   <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
   <script src="js/status.js"></script>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a3a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Architecture · MFA Service</title>
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/architecture.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="mark" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>MFA Service</a>
+    <nav class="nav" aria-label="Pages"><a href="/">Login</a><a href="/architecture" aria-current="page">Architecture</a></nav>
+    <dl class="status" aria-label="System status">
+      <div><dt>Gateway</dt><dd id="st-gateway">–</dd></div>
+      <div><dt>Backend</dt><dd id="st-backend">–</dd></div>
+      <div><dt>Database</dt><dd id="st-db">–</dd></div>
+      <div><dt>Mail queue</dt><dd id="st-queue">–</dd></div>
+    </dl>
+  </header>
+  <main class="band arch-band">
+    <h1 class="page-title">Seven containers, one login.</h1>
+    <p class="page-lede">How the MFA Service is put together: which container does what, how a login travels
+      through them, and what happens when one of them stops. The boxes below show the live status from the bar above.</p>
+  </main>
+  <div class="sheet arch">
+    <section aria-labelledby="h-containers">
+      <h2 class="subheader" id="h-containers">Containers and connections</h2>
+      <p class="text">The browser only ever talks to the gateway. Everything behind it runs in the Docker network
+        that Compose creates, and finds its neighbours by service name.</p>
+      <p class="swipe">Scroll sideways to see the whole diagram.</p>
+      <div class="figure">
+        <svg class="diagram" viewBox="0 0 1200 560" role="img" aria-labelledby="d1-title d1-desc"><title id="d1-title">Containers and their connections</title><desc id="d1-desc">The browser talks only to the gateway. The gateway spreads API calls round robin over two backend instances. Both use the PostgreSQL database and put mails into the Redis queue. The mail worker takes mails from the queue and sends them by SMTP to Mailpit, whose web interface the browser can open.</desc><defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="#0c1a3a"/></marker>
+    </defs><rect class="zone" x="270" y="24" width="910" height="512"/><text class="lbl" x="290" y="52" text-anchor="start">Docker network, inside Compose</text><g class="node"><rect x="20" y="200" width="190" height="96"/><text class="t" x="40" y="238">Browser</text><text class="s" x="40" y="264">pages and fetch()</text></g><g class="node strong" data-status-for="st-gateway"><rect x="310" y="200" width="200" height="96"/><text class="t" x="330" y="238">Gateway</text><text class="s" x="330" y="264">nginx · public port</text></g><g class="node" data-status-for="st-backend"><rect x="600" y="112" width="200" height="96"/><text class="t" x="620" y="150">Backend 1</text><text class="s" x="620" y="176">FastAPI</text></g><g class="node" data-status-for="st-backend"><rect x="600" y="288" width="200" height="96"/><text class="t" x="620" y="326">Backend 2</text><text class="s" x="620" y="352">FastAPI</text></g><g class="node" data-status-for="st-db"><rect x="930" y="76" width="230" height="96"/><text class="t" x="950" y="114">Database</text><text class="s" x="950" y="140">PostgreSQL 16 · db</text></g><g class="node" data-status-for="st-queue"><rect x="930" y="236" width="230" height="96"/><text class="t" x="950" y="274">Mail queue</text><text class="s" x="950" y="300">Redis 7.4 · redis</text></g><g class="node"><rect x="930" y="396" width="230" height="96"/><text class="t" x="950" y="434">Mail worker</text><text class="s" x="950" y="460">mail-worker</text></g><g class="node"><rect x="310" y="412" width="200" height="96"/><text class="t" x="330" y="450">Mailpit</text><text class="s" x="330" y="476">mail · catches mails</text></g><g class="edges" marker-end="url(#a1)"><path d="M210 248H308"/><path d="M510 232L598 172"/><path d="M510 264L598 324"/><path class="bus" d="M800 160H866M800 336H866M866 124V336"/><path d="M866 124H928"/><path d="M866 284H928"/><path d="M1045 332V394"/><path d="M930 460H512"/><path d="M115 296V460H308"/></g><text class="lbl" x="260" y="238" text-anchor="middle">HTTP</text><text class="lbl" x="552" y="168" text-anchor="end">round robin</text><text class="lbl" x="552" y="342" text-anchor="end">round robin</text><text class="lbl" x="897" y="112" text-anchor="middle">SQL</text><text class="lbl" x="897" y="272" text-anchor="middle">LPUSH</text><text class="lbl" x="1057" y="368" text-anchor="start">BLMOVE</text><text class="lbl" x="720" y="448" text-anchor="middle">SMTP</text><text class="lbl" x="124" y="448" text-anchor="start">web UI, port 8025</text></svg>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-login">
+      <h2 class="subheader" id="h-login">One login, three requests, two instances</h2>
+      <p class="text">Each step of the login may land on a different backend instance. That works because no instance
+        keeps the login in memory: the session is a row in the database, the browser only holds its cookie.
+        The mail itself leaves asynchronously through the queue.</p>
+      <p class="swipe">Scroll sideways to see the whole diagram.</p>
+      <div class="figure">
+        <svg class="diagram seq" viewBox="0 0 1200 784" role="img" aria-labelledby="d2-title d2-desc"><title id="d2-title">One login across two backend instances</title><desc id="d2-desc">Step 1, the password, is answered by backend 1. Step 2, the mail code, lands on backend 2, which finds the session in the database and puts the mail into Redis; the mail worker sends it to Mailpit. Step 3, the code check, lands on backend 1 again. Because the session lives in the database, any instance can answer any step.</desc><defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="#0c1a3a"/></marker>
+    </defs><text class="lane" x="75" y="34" text-anchor="middle">Browser</text><path class="life" d="M75 50V768"/><text class="lane" x="225" y="34" text-anchor="middle">Gateway</text><path class="life" d="M225 50V768"/><text class="lane" x="375" y="34" text-anchor="middle">Backend 1</text><path class="life" d="M375 50V768"/><text class="lane" x="525" y="34" text-anchor="middle">Backend 2</text><path class="life" d="M525 50V768"/><text class="lane" x="675" y="34" text-anchor="middle">Database</text><path class="life" d="M675 50V768"/><text class="lane" x="825" y="34" text-anchor="middle">Redis</text><path class="life" d="M825 50V768"/><text class="lane" x="975" y="34" text-anchor="middle">Mail worker</text><path class="life" d="M975 50V768"/><text class="lane" x="1125" y="34" text-anchor="middle">Mailpit</text><path class="life" d="M1125 50V768"/><path class="msg call" d="M79 84H219" marker-end="url(#a2)"/><text class="lbl" x="85" y="75" text-anchor="start">POST /login</text><circle class="stepdot" cx="30" cy="84" r="12"/><text class="stepno" x="30" y="88.5" text-anchor="middle">1</text><path class="msg call" d="M229 128H369" marker-end="url(#a2)"/><text class="lbl" x="300.0" y="119" text-anchor="middle">round robin</text><path class="msg call" d="M379 172H669" marker-end="url(#a2)"/><text class="lbl" x="525.0" y="163" text-anchor="middle">check Argon2id hash, new session</text><path class="msg reply" d="M371 216H81" marker-end="url(#a2)"/><text class="lbl" x="225.0" y="207" text-anchor="middle">200 · cookie, state mfa_pending</text><path class="msg call" d="M79 260H219" marker-end="url(#a2)"/><text class="lbl" x="85" y="251" text-anchor="start">POST /login/mail-code</text><circle class="stepdot" cx="30" cy="260" r="12"/><text class="stepno" x="30" y="264.5" text-anchor="middle">2</text><path class="msg call" d="M229 304H519" marker-end="url(#a2)"/><text class="lbl" x="375.0" y="295" text-anchor="middle">round robin</text><path class="msg call" d="M529 348H669" marker-end="url(#a2)"/><text class="lbl" x="600.0" y="339" text-anchor="middle">read session, store code hash</text><path class="msg call" d="M529 392H819" marker-end="url(#a2)"/><text class="lbl" x="675.0" y="383" text-anchor="middle">LPUSH mail</text><path class="msg reply" d="M521 436H81" marker-end="url(#a2)"/><text class="lbl" x="300.0" y="427" text-anchor="middle">202 · code is on its way</text><path class="msg async" d="M971 480H831" marker-end="url(#a2)"/><text class="lbl" x="900.0" y="471" text-anchor="middle">BLMOVE</text><path class="msg async" d="M979 524H1119" marker-end="url(#a2)"/><text class="lbl" x="1050.0" y="515" text-anchor="middle">SMTP</text><path class="msg call" d="M79 568H219" marker-end="url(#a2)"/><text class="lbl" x="85" y="559" text-anchor="start">POST /login/verify</text><circle class="stepdot" cx="30" cy="568" r="12"/><text class="stepno" x="30" y="572.5" text-anchor="middle">3</text><path class="msg call" d="M229 612H369" marker-end="url(#a2)"/><text class="lbl" x="300.0" y="603" text-anchor="middle">round robin</text><path class="msg call" d="M379 656H669" marker-end="url(#a2)"/><text class="lbl" x="525.0" y="647" text-anchor="middle">check code, state authenticated</text><path class="msg reply" d="M371 700H81" marker-end="url(#a2)"/><text class="lbl" x="225.0" y="691" text-anchor="middle">200 · new session token</text></svg>
+      </div>
+      <p class="caption">Solid arrows are requests, dashed arrows are answers to the browser, dotted arrows run
+        independently of the request. The paths are shortened: <code>/login</code> stands for <code>/api/v1/auth/login</code>.</p>
+    </section>
+
+    <section aria-labelledby="h-roles">
+      <h2 class="subheader" id="h-roles">What each container does</h2>
+      <div class="table-wrap">
+        <table class="data-table roles">
+          <thead><tr><th scope="col">Container</th><th scope="col">Image</th><th scope="col">Job</th><th scope="col">If it stops</th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><code>frontend</code></th><td class="img" data-label="Image">nginx 1.27</td><td data-label="Job">Gateway and the only public port. Serves the pages, forwards <code>/api</code> round robin to the backend instances, limits login attempts to 5 per second, gives every request an ID.</td><td data-label="If it stops">Nothing is reachable. Docker starts it again (<code>restart: unless-stopped</code>).</td></tr>
+          <tr><th scope="row"><code>backend ×2</code></th><td class="img" data-label="Image">own image, FastAPI, Python 3.12</td><td data-label="Job">REST API and login logic: Argon2id hashes, mail codes, TOTP, sessions, roles. Keeps no state of its own, everything is in the database.</td><td data-label="If it stops">The gateway leaves the instance out for 10 seconds; the other one answers. Logins in progress continue.</td></tr>
+          <tr><th scope="row"><code>db</code></th><td class="img" data-label="Image">PostgreSQL 16</td><td data-label="Job">Accounts, sessions, code hashes, login history. Numbered migrations run once at start.</td><td data-label="If it stops">The backends answer 503 with a clear message, the status bar shows the database as down.</td></tr>
+          <tr><th scope="row"><code>redis</code></th><td class="img" data-label="Image">Redis 7.4</td><td data-label="Job">Queue for outgoing mails, with retries, backoff and a list for mails that failed for good. Saved to disk (append-only file).</td><td data-label="If it stops">New mails cannot be queued and the page says so. Logins with the authenticator app still work.</td></tr>
+          <tr><th scope="row"><code>mail-worker</code></th><td class="img" data-label="Image">same image as the backend</td><td data-label="Job">Takes mails from the queue and sends them by SMTP. A mail it was sending when it stopped goes back into the queue.</td><td data-label="If it stops">Mails wait in Redis and go out once the worker is back.</td></tr>
+          <tr><th scope="row"><code>mail</code></th><td class="img" data-label="Image">Mailpit 1.21</td><td data-label="Job">Catches every mail locally instead of sending it to the internet. Web interface on port 8025.</td><td data-label="If it stops">The worker retries with growing pauses. After too many tries a mail is kept in a separate list.</td></tr>
+          <tr><th scope="row"><code>prometheus, grafana</code></th><td class="img" data-label="Image">optional, profile <code>observability</code></td><td data-label="Job">Prometheus reads the metrics of every backend instance, Grafana shows them on a dashboard.</td><td data-label="If it stops">The app runs on unchanged.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/status.js"></script>
+</body>
+</html>
